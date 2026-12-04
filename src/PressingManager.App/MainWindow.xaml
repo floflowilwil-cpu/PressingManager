@@ -56,6 +56,60 @@
         </Style>
 
         <!-- STYLE DES CHAMPS DE SAISIE -->
+        <!-- Bouton œil (afficher / masquer le mot de passe) : dessiné en vectoriel,
+             donc identique sur toutes les versions de Windows (plus de police d'icônes).
+             Tag="shown" => œil barré (le mot de passe est visible, un clic le masque). -->
+        <Style x:Key="EyeToggleButton" TargetType="Button">
+            <Setter Property="Tag" Value="hidden"/>
+            <Setter Property="Foreground" Value="#0864D9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="EyeBackground"
+                                Margin="4"
+                                CornerRadius="8"
+                                Background="Transparent">
+                            <Viewbox Width="22"
+                                     Height="22"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M 2,12 Q 12,3 22,12 Q 12,21 2,12 Z"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeLineJoin="Round"/>
+                                    <Ellipse Canvas.Left="8.8"
+                                             Canvas.Top="8.8"
+                                             Width="6.4"
+                                             Height="6.4"
+                                             Fill="{TemplateBinding Foreground}"/>
+                                    <Line x:Name="EyeSlash"
+                                          X1="4" Y1="4" X2="20" Y2="20"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Visibility="Collapsed"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="shown">
+                                <Setter TargetName="EyeSlash" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="EyeBackground" Property="Background" Value="#140864D9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="InputBorder" TargetType="Border">
             <Setter Property="Height" Value="55"/>
             <Setter Property="BorderBrush" Value="#C9DCFA"/>
@@ -274,9 +328,7 @@
 
                                         <Button x:Name="btnTogglePassword"
                                                 Grid.Column="2"
-                                                Content="&#xE890;"
-                                                FontFamily="Segoe MDL2 Assets"
-                                                FontSize="18"
+                                                Style="{StaticResource EyeToggleButton}"
                                                 Foreground="#0864D9"
                                                 Background="Transparent"
                                                 BorderThickness="0"
@@ -336,9 +388,7 @@
 
                                             <Button x:Name="btnToggleConfirmPassword"
                                                     Grid.Column="1"
-                                                    Content="&#xE890;"
-                                                    FontFamily="Segoe MDL2 Assets"
-                                                    FontSize="18"
+                                                    Style="{StaticResource EyeToggleButton}"
                                                     Foreground="#0864D9"
                                                     Background="Transparent"
                                                     BorderThickness="0"
