@@ -86,7 +86,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="0" />
+            <ColumnDefinition x:Name="SidebarColumn" Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -105,7 +105,7 @@
 
         <!-- ===================== MENU LATERAL ===================== -->
         <Border x:Name="SidebarHost" Grid.Column="0" Grid.Row="0" Grid.RowSpan="2"
-                Visibility="Collapsed">
+                Width="0" ClipToBounds="True" Visibility="Collapsed">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#0F2A4A" Offset="0" />
@@ -116,7 +116,7 @@
             <!-- IMPORTANT : les elements ancres en bas sont declares AVANT le contenu central.
                  (Avant, le pied de page etait declare en dernier : il remplissait tout l'espace
                  et se retrouvait coupe en haut, a cote de MENU PRINCIPAL.) -->
-            <DockPanel LastChildFill="True">
+            <DockPanel LastChildFill="True" Width="256" HorizontalAlignment="Left">
 
                 <!-- Logo -->
                 <StackPanel DockPanel.Dock="Top" Margin="24,28,24,26">

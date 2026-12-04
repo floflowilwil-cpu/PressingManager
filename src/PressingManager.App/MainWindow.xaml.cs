@@ -2,6 +2,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 using System.Windows.Media;
 using PressingManager.App.Localization;
 using PressingManager.App.ViewModels;
@@ -29,9 +30,31 @@ namespace PressingManager.App
 
             Loaded += async (_, _) =>
             {
+                PlayEntrance();
                 UpdateLanguageButtons();
                 await _viewModel.InitializeAsync();
             };
+        }
+
+        /// <summary>Le formulaire apparaît en fondu en remontant légèrement.</summary>
+        private void PlayEntrance()
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            LoginContent.Opacity = 0;
+
+            var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(500)) { EasingFunction = ease };
+            fade.Completed += (_, _) =>
+            {
+                // On rend la main aux valeurs normales : le formulaire reste toujours visible.
+                LoginContent.BeginAnimation(OpacityProperty, null);
+                LoginContent.Opacity = 1;
+            };
+            LoginContent.BeginAnimation(OpacityProperty, fade);
+
+            LoginSlide.BeginAnimation(
+                TranslateTransform.YProperty,
+                new DoubleAnimation(28, 0, TimeSpan.FromMilliseconds(500)) { EasingFunction = ease });
         }
 
         private void OnLoginSucceeded(object? sender, EventArgs e)
