@@ -84,7 +84,7 @@ namespace PressingManager.App
                 txtPassword.Visibility = Visibility.Collapsed;
                 txtPasswordVisible.Visibility = Visibility.Visible;
 
-                btnTogglePassword.Content = "\uE8A7";
+                btnTogglePassword.Tag = "shown";
                 btnTogglePassword.ToolTip = Loc.Instance["Login_HidePassword"];
 
                 txtPasswordVisible.Focus();
@@ -98,7 +98,7 @@ namespace PressingManager.App
                 txtPasswordVisible.Visibility = Visibility.Collapsed;
                 txtPassword.Visibility = Visibility.Visible;
 
-                btnTogglePassword.Content = "\uE890";
+                btnTogglePassword.Tag = "hidden";
                 btnTogglePassword.ToolTip = Loc.Instance["Login_ShowPassword"];
 
                 txtPassword.Focus();
@@ -131,7 +131,7 @@ namespace PressingManager.App
                 txtConfirmPassword.Visibility = Visibility.Collapsed;
                 txtConfirmPasswordVisible.Visibility = Visibility.Visible;
 
-                btnToggleConfirmPassword.Content = "\uE8A7";
+                btnToggleConfirmPassword.Tag = "shown";
                 btnToggleConfirmPassword.ToolTip =
                     Loc.Instance["Login_HidePassword"];
 
@@ -146,7 +146,7 @@ namespace PressingManager.App
                 txtConfirmPasswordVisible.Visibility = Visibility.Collapsed;
                 txtConfirmPassword.Visibility = Visibility.Visible;
 
-                btnToggleConfirmPassword.Content = "\uE890";
+                btnToggleConfirmPassword.Tag = "hidden";
                 btnToggleConfirmPassword.ToolTip =
                     Loc.Instance["Login_ShowPassword"];
 
