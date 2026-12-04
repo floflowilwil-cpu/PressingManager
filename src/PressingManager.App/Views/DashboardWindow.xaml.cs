@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 using PressingManager.App.Localization;
 using PressingManager.App.ViewModels;
 using PressingManager.Core.Common;
@@ -54,7 +55,7 @@ public partial class DashboardWindow : Window
         ICurrentUserContext session)
     {
         InitializeComponent();
-        SetNavigationMenu(false);
+        SetNavigationMenu(true);
 
         _customerView = customerView ?? throw new ArgumentNullException(nameof(customerView));
         _orderProcessingView = orderProcessingView ?? throw new ArgumentNullException(nameof(orderProcessingView));
@@ -97,15 +98,50 @@ public partial class DashboardWindow : Window
 
     // ---------- Menu lateral escamotable ----------
 
+    private const double MenuWidth = 256;
+
+    private bool _menuOpen;
+
+    /// <summary>
+    /// Ouvre ou ferme le menu. Il ne change QUE sur demande de l'utilisateur (bouton ☰) :
+    /// choisir un onglet ne le referme plus.
+    /// </summary>
     private void SetNavigationMenu(bool isOpen)
     {
-        SidebarHost.Visibility = isOpen ? Visibility.Visible : Visibility.Collapsed;
-        SidebarColumn.Width = isOpen ? new GridLength(256) : new GridLength(0);
+        _menuOpen = isOpen;
+        var target = isOpen ? MenuWidth : 0d;
+
+        if (!IsLoaded)
+        {
+            // Premier affichage : pas d'animation.
+            SidebarHost.BeginAnimation(WidthProperty, null);
+            SidebarHost.Width = target;
+            SidebarHost.Visibility = isOpen ? Visibility.Visible : Visibility.Collapsed;
+            return;
+        }
+
+        if (isOpen)
+        {
+            SidebarHost.Visibility = Visibility.Visible;
+        }
+
+        var slide = new DoubleAnimation(target, TimeSpan.FromMilliseconds(220))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        slide.Completed += (_, _) =>
+        {
+            if (!_menuOpen)
+            {
+                SidebarHost.Visibility = Visibility.Collapsed;
+            }
+        };
+        SidebarHost.BeginAnimation(WidthProperty, slide);
     }
 
     private void BtnToggleMenu_Click(object sender, RoutedEventArgs e)
     {
-        SetNavigationMenu(SidebarHost.Visibility != Visibility.Visible);
+        SetNavigationMenu(!_menuOpen);
     }
 
     // ---------- Droits et utilisateur ----------
@@ -159,11 +195,11 @@ public partial class DashboardWindow : Window
         {
             var summary = await _dashboard.GetSummaryAsync();
 
-            TxtOrdersToday.Text = summary.OrdersToday.ToString();
-            TxtInProgress.Text = summary.OrdersInProgress.ToString();
+            UiAnimations.CountUp(TxtOrdersToday, summary.OrdersToday, v => v.ToString("0"));
+            UiAnimations.CountUp(TxtInProgress, summary.OrdersInProgress, v => v.ToString("0"));
             TxtReadySub.Text = Loc.Instance.Format("Dash_Ready", summary.OrdersReady);
-            TxtRevenueToday.Text = MoneyFormatter.FormatFcfa(summary.RevenueToday);
-            TxtOutstanding.Text = MoneyFormatter.FormatFcfa(summary.OutstandingBalance);
+            UiAnimations.CountUp(TxtRevenueToday, summary.RevenueToday, v => MoneyFormatter.FormatFcfa(v));
+            UiAnimations.CountUp(TxtOutstanding, summary.OutstandingBalance, v => MoneyFormatter.FormatFcfa(v));
             TxtUnpaidSub.Text = Loc.Instance.Format("Dash_Unpaid", summary.UnpaidOrderCount);
 
             var alerts = new List<AlertRow>();
@@ -255,10 +291,9 @@ public partial class DashboardWindow : Window
         await _settingsView.RefreshAsync();
     }
 
-    /// <summary>Change le module affiche et referme le menu apres la selection.</summary>
+    /// <summary>Change le module affiche. Le menu reste tel que l'utilisateur l'a laisse.</summary>
     private void SwitchSection(Section section)
     {
-        SetNavigationMenu(false);
         HomeHost.Visibility = Show(section == Section.Home);
         CustomersHost.Visibility = Show(section == Section.Customers);
         OrdersHost.Visibility = Show(section == Section.Orders);
@@ -279,6 +314,30 @@ public partial class DashboardWindow : Window
         NavStatistics.IsChecked = section == Section.Statistics;
         NavUsers.IsChecked = section == Section.Users;
         NavSettings.IsChecked = section == Section.Settings;
+
+        FadeIn(section switch
+        {
+            Section.Home => HomeHost,
+            Section.Customers => CustomersHost,
+            Section.Orders => OrdersHost,
+            Section.Services => ServicesHost,
+            Section.Stock => StockHost,
+            Section.Payments => PaymentsHost,
+            Section.Statistics => StatisticsHost,
+            Section.Users => UsersHost,
+            _ => SettingsHost
+        });
+    }
+
+    /// <summary>Apparition en fondu de la page qui vient d'etre selectionnee.</summary>
+    private static void FadeIn(UIElement page)
+    {
+        page.BeginAnimation(
+            OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;

@@ -190,10 +190,14 @@
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
 
-                    <StackPanel Width="430"
+                    <StackPanel x:Name="LoginContent"
+                                Width="430"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Top"
                                 Margin="0,15,0,25">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform x:Name="LoginSlide" Y="0"/>
+                        </StackPanel.RenderTransform>
 
                         <!-- TITRE -->
                         <TextBlock x:Name="txtWelcome"
