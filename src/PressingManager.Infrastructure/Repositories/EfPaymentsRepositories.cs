@@ -229,6 +229,9 @@ public sealed class EfOrderBillingInfoProvider : IOrderBillingInfoProvider
                 order.OrderNumber,
                 order.Customer?.FullName,
                 order.Customer?.Phone,
-                order.Customer?.Email);
+                order.Customer?.Email,
+                order.Subtotal,
+                order.Discount,
+                order.Fees);
     }
 }
