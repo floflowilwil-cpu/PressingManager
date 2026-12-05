@@ -22,6 +22,9 @@ public sealed class SmtpEmailNotificationService : IEmailNotificationService
         "PressingManager",
         "outbox");
 
+    /// <summary>Dossier où sont archivés les e-mails .eml quand l'envoi SMTP est désactivé (affiché dans Paramètres).</summary>
+    public static string DefaultOutboxPath => DefaultOutboxDirectory;
+
     private readonly IIntegrationSettingsStore _settingsStore;
     private readonly string _outboxDirectory;
     private readonly Func<DateTime> _localNowProvider;

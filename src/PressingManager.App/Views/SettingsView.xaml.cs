@@ -10,8 +10,12 @@ using PressingManager.Core.Common;
 using PressingManager.Core.DTOs;
 using PressingManager.Core.Enums;
 using PressingManager.Core.Interfaces;
+using PressingManager.Infrastructure.Services;
 
 namespace PressingManager.App.Views;
+
+/// <summary>Une ligne de la liste des derniers e-mails archivés (.eml).</summary>
+public sealed record EmlFileRow(string FullPath, string Name, string ModifiedText);
 
 /// <summary>
 /// Onglet Paramètres : compte de l'utilisateur connecté, langue, thème clair/sombre,
@@ -24,6 +28,7 @@ public partial class SettingsView : UserControl
     private readonly IAuthService _auth;
     private readonly IBackupService _backup;
     private bool _emailLoaded;
+    private bool _momoLoaded;
     private readonly IIntegrationSettingsStore _integrations;
     private readonly IEmailNotificationService _email;
 
@@ -66,8 +71,10 @@ public partial class SettingsView : UserControl
         ChipFrench.IsChecked = !Loc.Instance.IsEnglish;
         ChipEnglish.IsChecked = Loc.Instance.IsEnglish;
 
-        // Sauvegarde : réservée aux administrateurs.
-        BackupCard.Visibility = _session.HasPermission(Permission.ManageUsers) ? Visibility.Visible : Visibility.Collapsed;
+        // Sauvegarde, e-mail, Mobile Money et archive .eml : réservés aux administrateurs.
+        // ArrangeCards répartit les cartes dans les deux colonnes pour qu'elles finissent à la même hauteur.
+        var isAdmin = _session.HasPermission(Permission.ManageUsers);
+        ArrangeCards(isAdmin);
         BtnRestore.Visibility = _backup.SupportsRestore ? Visibility.Visible : Visibility.Collapsed;
         TxtBackupHint.Text = Loc.Instance[_backup.SupportsRestore ? "Settings_BackupHintLocal" : "Settings_BackupHintServer"];
 
@@ -75,15 +82,251 @@ public partial class SettingsView : UserControl
         TxtDatabase.Text = Loc.Instance[isLocalDb ? "Settings_DbLocal" : "Settings_DbShared"];
         TxtDatabase.Foreground = new SolidColorBrush(isLocalDb ? Color.FromRgb(0xD9, 0x77, 0x06) : Color.FromRgb(0x2F, 0x85, 0x5A));
 
-        var canConfigureEmail = _session.HasPermission(Permission.ManageUsers);
-        EmailCard.Visibility = canConfigureEmail ? Visibility.Visible : Visibility.Collapsed;
-        if (canConfigureEmail && !_emailLoaded)
+        if (isAdmin)
         {
-            LoadEmailSettings();
+            if (!_emailLoaded)
+            {
+                LoadEmailSettings();
+            }
+
+            if (!_momoLoaded)
+            {
+                LoadMobileMoneySettings();
+            }
+
+            RefreshEmlFolder();
         }
 
         ChipThemeLight.IsChecked = !ThemeService.Instance.IsDark;
         ChipThemeDark.IsChecked = ThemeService.Instance.IsDark;
+    }
+
+    // ---------- Répartition des cartes (aucun vide en bas d'une colonne) ----------
+
+    /// <summary>
+    /// Place les cartes dans les deux colonnes selon le rôle. La dernière carte de chaque colonne
+    /// remplit l'espace restant (DockPanel), donc les deux colonnes se terminent à la même hauteur.
+    /// </summary>
+    private void ArrangeCards(bool isAdmin)
+    {
+        Border[] left;
+        Border[] right;
+
+        if (isAdmin)
+        {
+            left = [AccountCard, PasswordCard, LanguageCard, ThemeCard, DatabaseCard, BackupCard, SessionCard];
+            right = [EmailCard, MomoCard, EmlCard];
+        }
+        else
+        {
+            left = [AccountCard, LanguageCard, ThemeCard];
+            right = [PasswordCard, SessionCard, DatabaseCard];
+        }
+
+        LeftColumn.Children.Clear();
+        RightColumn.Children.Clear();
+
+        PlaceCards(LeftColumn, left);
+        PlaceCards(RightColumn, right);
+
+        // Cartes réservées aux administrateurs : masquées (et absentes des colonnes) pour les autres rôles.
+        foreach (var card in new[] { BackupCard, EmailCard, MomoCard, EmlCard })
+        {
+            if (!left.Contains(card) && !right.Contains(card))
+            {
+                card.Visibility = Visibility.Collapsed;
+            }
+        }
+    }
+
+    private static void PlaceCards(DockPanel column, Border[] cards)
+    {
+        for (var i = 0; i < cards.Length; i++)
+        {
+            var card = cards[i];
+            card.Visibility = Visibility.Visible;
+            card.Margin = new Thickness(0, i == 0 ? 0 : 16, 0, 0);
+            DockPanel.SetDock(card, Dock.Top);
+            column.Children.Add(card);
+        }
+    }
+
+    // ---------- Mobile Money (MTN / Orange via Campay) ----------
+
+    private void LoadMobileMoneySettings()
+    {
+        var momo = _integrations.Load().MobileMoney;
+        var isCampay = string.Equals(momo.Provider, "Campay", StringComparison.OrdinalIgnoreCase);
+
+        ChipMomoCampay.IsChecked = isCampay;
+        ChipMomoSimulation.IsChecked = !isCampay;
+        TxtMomoBaseUrl.Text = momo.BaseUrl;
+        TxtMomoApiToken.Text = momo.ApiToken;
+        TxtMomoUsername.Text = momo.Username;
+        MomoPasswordBox.Clear();
+        TxtMomoPasswordHint.Visibility = string.IsNullOrEmpty(momo.Password) ? Visibility.Collapsed : Visibility.Visible;
+        _momoLoaded = true;
+    }
+
+    private void BtnMomoSave_Click(object sender, RoutedEventArgs e)
+    {
+        var useCampay = ChipMomoCampay.IsChecked == true;
+
+        var baseUrl = TxtMomoBaseUrl.Text.Trim();
+        if (baseUrl.Length == 0)
+        {
+            baseUrl = "https://demo.campay.net/api";
+        }
+
+        var validUrl = Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri)
+                       && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+        if (!validUrl)
+        {
+            ShowMomoResult(Loc.Instance["Settings_MomoInvalidUrl"], isError: true);
+            return;
+        }
+
+        try
+        {
+            var settings = _integrations.Load();
+            var momo = settings.MobileMoney;
+
+            var token = TxtMomoApiToken.Text.Trim();
+            var username = TxtMomoUsername.Text.Trim();
+
+            // Mot de passe laissé vide = on garde celui déjà enregistré.
+            var password = MomoPasswordBox.Password.Length > 0 ? MomoPasswordBox.Password : momo.Password;
+
+            if (useCampay && token.Length == 0 && (username.Length == 0 || password.Length == 0))
+            {
+                ShowMomoResult(Loc.Instance["Settings_MomoNeedCreds"], isError: true);
+                return;
+            }
+
+            momo.Provider = useCampay ? "Campay" : "Simulation";
+            momo.BaseUrl = baseUrl;
+            momo.ApiToken = token;
+            momo.Username = username;
+            momo.Password = password;
+
+            _integrations.Save(settings);
+
+            TxtMomoBaseUrl.Text = baseUrl;
+            MomoPasswordBox.Clear();
+            TxtMomoPasswordHint.Visibility = string.IsNullOrEmpty(password) ? Visibility.Collapsed : Visibility.Visible;
+            ShowMomoResult(Loc.Instance["Settings_Momo_Saved"], isError: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowMomoResult(ex.Message, isError: true);
+        }
+    }
+
+    private void ShowMomoResult(string text, bool isError)
+    {
+        TxtMomoResult.Text = text;
+        TxtMomoResult.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xC5, 0x30, 0x30) : Color.FromRgb(0x2F, 0x85, 0x5A));
+        TxtMomoResult.Visibility = Visibility.Visible;
+    }
+
+    // ---------- Archive des e-mails (.eml) ----------
+
+    private const int EmlRowsShown = 6;
+
+    /// <summary>Relit le dossier d'archive : chemin, nombre de fichiers, taille et derniers e-mails.</summary>
+    private void RefreshEmlFolder()
+    {
+        var folder = SmtpEmailNotificationService.DefaultOutboxPath;
+        TxtEmlPath.Text = folder;
+        TxtEmlMessage.Visibility = Visibility.Collapsed;
+
+        try
+        {
+            var files = Directory.Exists(folder)
+                ? new DirectoryInfo(folder)
+                    .EnumerateFiles("*.eml", SearchOption.TopDirectoryOnly)
+                    .OrderByDescending(f => f.LastWriteTimeUtc)
+                    .ToList()
+                : new List<FileInfo>();
+
+            var culture = Loc.Instance.Culture;
+            ListEml.ItemsSource = files
+                .Take(EmlRowsShown)
+                .Select(f => new EmlFileRow(f.FullName, f.Name, f.LastWriteTime.ToString("dd/MM/yyyy HH:mm", culture)))
+                .ToList();
+
+            TxtEmlCount.Text = Loc.Instance.Format("Settings_Eml_Count", files.Count, FormatSize(files.Sum(f => f.Length)));
+            TxtEmlEmpty.Visibility = files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ListEml.ItemsSource = null;
+            TxtEmlCount.Text = string.Empty;
+            TxtEmlEmpty.Visibility = Visibility.Collapsed;
+            ShowEmlMessage(ex.Message, isError: true);
+        }
+    }
+
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} o",
+        < 1024 * 1024 => $"{bytes / 1024d:0.#} Ko",
+        _ => $"{bytes / (1024d * 1024d):0.#} Mo"
+    };
+
+    private void BtnEmlRefresh_Click(object sender, RoutedEventArgs e) => RefreshEmlFolder();
+
+    private void BtnEmlOpen_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var folder = SmtpEmailNotificationService.DefaultOutboxPath;
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            ShowEmlMessage(Loc.Instance.Format("Settings_Eml_OpenFail", ex.Message), isError: true);
+        }
+    }
+
+    private void BtnEmlCopyPath_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(SmtpEmailNotificationService.DefaultOutboxPath);
+            ShowEmlMessage(Loc.Instance["Settings_Eml_Copied"], isError: false);
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            // Le presse-papiers peut être verrouillé un instant par une autre application.
+            ShowEmlMessage(ex.Message, isError: true);
+        }
+    }
+
+    /// <summary>Double-clic sur un e-mail archivé : l'ouvre avec l'application associée aux fichiers .eml.</summary>
+    private void ListEml_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (ListEml.SelectedItem is not EmlFileRow row)
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(row.FullPath) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            ShowEmlMessage(Loc.Instance.Format("Settings_Eml_OpenFail", ex.Message), isError: true);
+        }
+    }
+
+    private void ShowEmlMessage(string text, bool isError)
+    {
+        TxtEmlMessage.Text = text;
+        TxtEmlMessage.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xC5, 0x30, 0x30) : Color.FromRgb(0x2F, 0x85, 0x5A));
+        TxtEmlMessage.Visibility = Visibility.Visible;
     }
 
     private async void BtnBackup_Click(object sender, RoutedEventArgs e)
@@ -255,6 +498,8 @@ public partial class SettingsView : UserControl
         {
             ShowEmailResult(Loc.Instance.Format("Settings_EmailTestFail", ex.Message), isError: true);
         }
+
+        RefreshEmlFolder();
     }
 
     private void ShowEmailResult(string text, bool isError)
