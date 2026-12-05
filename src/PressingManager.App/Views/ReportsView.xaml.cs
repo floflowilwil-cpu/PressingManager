@@ -42,7 +42,7 @@ public partial class ReportsView : UserControl
 
     private async void BtnExportCsv_Click(object sender, RoutedEventArgs e)
     {
-        var path = AskFilePath(Loc.Instance["Stats_FilterCsv"], ".csv");
+        var path = AskFilePath(Loc.Instance["Stats_FilterCsv"], ".xlsx");
         if (path is not null)
         {
             await _viewModel.ExportAsync(path, asPdf: false);

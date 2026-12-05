@@ -25,6 +25,10 @@ public interface IPaymentService
         int orderId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Montant deja encaisse (paiements valides) pour chaque commande ayant au moins un paiement.</summary>
+    Task<IReadOnlyDictionary<int, decimal>> GetPaidAmountsAsync(
+        CancellationToken cancellationToken = default);
+
     /// <summary>Annule un paiement valide avec motif obligatoire et tracabilite.</summary>
     Task CancelAsync(
         CancelPaymentDto request,

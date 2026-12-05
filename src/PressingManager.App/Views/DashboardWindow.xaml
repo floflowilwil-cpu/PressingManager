@@ -192,6 +192,10 @@
                         <RadioButton x:Name="NavUsers" GroupName="MainNav"
                                      Content="{loc:T Nav_Users}" Tag="{StaticResource IconUsers}"
                                      Style="{StaticResource NavItem}" Click="NavUsers_Click" />
+
+                        <RadioButton x:Name="NavAudit" GroupName="MainNav"
+                                     Content="{loc:T Nav_Audit}" Tag="{StaticResource IconOrders}"
+                                     Style="{StaticResource NavItem}" Click="NavAudit_Click" />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
@@ -366,6 +370,7 @@
         <ContentControl x:Name="PaymentsHost" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" />
         <ContentControl x:Name="StatisticsHost" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" />
         <ContentControl x:Name="UsersHost" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" />
+        <ContentControl x:Name="AuditHost" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" />
         <ContentControl x:Name="SettingsHost" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" />
 
     </Grid>

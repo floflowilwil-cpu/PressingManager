@@ -122,6 +122,7 @@ public partial class App : Application
             services.AddTransient<ReportsView>();
             services.AddTransient<UserManagementViewModel>();
             services.AddTransient<UserManagementView>();
+            services.AddTransient<AuditLogView>();
             services.AddTransient<OrderProcessingViewModel>();
             services.AddTransient<OrderProcessingView>();
             services.AddTransient<ServiceCatalogViewModel>();

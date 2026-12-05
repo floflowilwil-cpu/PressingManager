@@ -11,6 +11,9 @@ public interface IPaymentRepository
 
     Task<IReadOnlyList<Payment>> GetByCashSessionIdAsync(int cashSessionId, CancellationToken cancellationToken = default);
 
+    /// <summary>Total des paiements valides par commande (pour la liste des impayes).</summary>
+    Task<IReadOnlyDictionary<int, decimal>> GetPaidAmountsByOrderAsync(CancellationToken cancellationToken = default);
+
     Task<bool> ExistsValidReferenceAsync(string reference, CancellationToken cancellationToken = default);
 
     Task AddAsync(Payment payment, CancellationToken cancellationToken = default);

@@ -144,6 +144,16 @@ public partial class NewOrderViewModel : ModuleViewModelBase
     [ObservableProperty]
     private string _notesText = string.Empty;
 
+    /// <summary>Livraison facultative : cochee, le client est livre ; sinon il vient recuperer son linge.</summary>
+    [ObservableProperty]
+    private bool _wantsDelivery;
+
+    [ObservableProperty]
+    private string _deliveryAddress = string.Empty;
+
+    [ObservableProperty]
+    private string _deliveryFeeText = "0";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     private bool _isBusy;
@@ -167,6 +177,10 @@ public partial class NewOrderViewModel : ModuleViewModelBase
     partial void OnDiscountTextChanged(string value) => RefreshTotals();
 
     partial void OnFeesTextChanged(string value) => RefreshTotals();
+
+    partial void OnWantsDeliveryChanged(bool value) => RefreshTotals();
+
+    partial void OnDeliveryFeeTextChanged(string value) => RefreshTotals();
 
     public Task LoadAsync() => RunAsync(async () =>
     {
@@ -360,6 +374,14 @@ public partial class NewOrderViewModel : ModuleViewModelBase
 
             var discount = ParseNonNegativeMoney(DiscountText, "Ord_Err_InvalidDiscount");
             var fees = ParseNonNegativeMoney(FeesText, "Ord_Err_InvalidFees");
+            string? deliveryAddress = null;
+
+            if (WantsDelivery)
+            {
+                deliveryAddress = NullIfEmpty(DeliveryAddress)
+                    ?? throw new BusinessRuleException(Loc.Instance["Ord_Err_DeliveryAddress"]);
+                fees += ParseNonNegativeMoney(DeliveryFeeText, "Ord_Err_InvalidFees");
+            }
 
             var request = new CreateOrderDto(
                 customer.Id,
@@ -372,7 +394,7 @@ public partial class NewOrderViewModel : ModuleViewModelBase
                 ExpectedDate,
                 discount,
                 fees,
-                NullIfEmpty(NotesText));
+                DeliveryInfo.Compose(deliveryAddress, NotesText));
 
             var created = await _orders.CreateAsync(request);
             CreatedOrder = created;
@@ -419,7 +441,7 @@ public partial class NewOrderViewModel : ModuleViewModelBase
     private decimal ComputeTotal()
     {
         var discount = TryParseMoneyOrZero(DiscountText);
-        var fees = TryParseMoneyOrZero(FeesText);
+        var fees = TryParseMoneyOrZero(FeesText) + (WantsDelivery ? TryParseMoneyOrZero(DeliveryFeeText) : 0m);
         return Math.Max(0m, Subtotal + fees - discount);
     }
 

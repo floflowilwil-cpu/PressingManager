@@ -33,6 +33,20 @@ public sealed class EfPaymentRepository : IPaymentRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<int, decimal>> GetPaidAmountsByOrderAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        var rows = await db.Payments
+            .AsNoTracking()
+            .Where(p => p.Status == PaymentStatus.Valid)
+            .Select(p => new { p.OrderId, p.Amount })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .GroupBy(r => r.OrderId)
+            .ToDictionary(g => g.Key, g => g.Sum(r => r.Amount));
+    }
+
     public async Task<IReadOnlyList<Payment>> GetByCashSessionIdAsync(int cashSessionId, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);

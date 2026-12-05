@@ -36,6 +36,19 @@ public sealed class InMemoryPaymentRepository : IPaymentRepository
         }
     }
 
+    public Task<IReadOnlyDictionary<int, decimal>> GetPaidAmountsByOrderAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_sync)
+        {
+            IReadOnlyDictionary<int, decimal> result = _payments
+                .Where(p => p.Status == PaymentStatus.Valid)
+                .GroupBy(p => p.OrderId)
+                .ToDictionary(g => g.Key, g => g.Sum(p => p.Amount));
+            return Task.FromResult(result);
+        }
+    }
+
     public Task<IReadOnlyList<Payment>> GetByCashSessionIdAsync(int cashSessionId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
