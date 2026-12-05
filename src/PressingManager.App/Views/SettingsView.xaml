@@ -68,6 +68,8 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- Deux colonnes. Les cartes sont réparties par SettingsView.ArrangeCards (selon le rôle) :
+                 la dernière carte de chaque colonne s'étire, donc les deux colonnes finissent à la même hauteur. -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -75,10 +77,10 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- COLONNE GAUCHE -->
-                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <DockPanel x:Name="LeftColumn" Grid.Column="0" Margin="0,0,16,0" LastChildFill="True">
 
                     <!-- Mon compte -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,0,16">
+                    <Border x:Name="AccountCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,0,16">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintBlue}" Margin="0,0,12,0">
@@ -105,7 +107,7 @@
                     </Border>
 
                     <!-- Langue -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,0,16">
+                    <Border x:Name="LanguageCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,0,16">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintTeal}" Margin="0,0,12,0">
@@ -131,7 +133,7 @@
                     </Border>
 
                     <!-- Apparence : theme clair / sombre -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" MinHeight="190">
+                    <Border x:Name="ThemeCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" MinHeight="190">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintBlue}" Margin="0,0,12,0">
@@ -157,7 +159,7 @@
                     </Border>
 
                     <!-- Base de donnees utilisee (serveur partage ou locale) -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,16,0,0">
+                    <Border x:Name="DatabaseCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,16,0,0">
                         <StackPanel>
                             <TextBlock Text="{loc:T Settings_Database}" Style="{StaticResource SectionTitle}" />
                             <TextBlock x:Name="TxtDatabase" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
@@ -165,7 +167,7 @@
                     </Border>
 
                     <!-- Session -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" MinHeight="190" Margin="0,16,0,0">
+                    <Border x:Name="SessionCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" MinHeight="190" Margin="0,16,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintGreen}" Margin="0,0,12,0">
@@ -187,7 +189,7 @@
                     </Border>
 
                     <!-- Sauvegarde (administrateur) -->
-                    <Border x:Name="BackupCard" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22"
+                    <Border x:Name="BackupCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22"
                             Margin="0,16,0,0" Visibility="Collapsed">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
@@ -214,13 +216,13 @@
                                        Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
+                </DockPanel>
 
                 <!-- COLONNE DROITE -->
-                <StackPanel Grid.Column="1">
+                <DockPanel x:Name="RightColumn" Grid.Column="1" LastChildFill="True">
 
                     <!-- Mot de passe -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0">
+                    <Border x:Name="PasswordCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintRed}" Margin="0,0,12,0">
@@ -252,7 +254,7 @@
                     </Border>
 
                     <!-- E-mail / SMTP (administrateur) -->
-                    <Border x:Name="EmailCard" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22"
+                    <Border x:Name="EmailCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22"
                             Margin="0,16,0,0" Visibility="Collapsed">
                         <StackPanel>
                             <TextBlock Text="{loc:T Settings_Email}" Style="{StaticResource SectionTitle}" />
@@ -300,7 +302,133 @@
                                        Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
+
+                    <!-- Passerelle Mobile Money MTN / Orange (administrateur) -->
+                    <Border x:Name="MomoCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10"
+                            Padding="22" Margin="0,16,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_Momo_Title}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_Momo_Subtitle}" Foreground="{DynamicResource ThemeMuted}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,6,0,14" />
+
+                            <WrapPanel>
+                                <RadioButton x:Name="ChipMomoSimulation" GroupName="MomoProvider"
+                                             Content="{loc:T Settings_Momo_ModeSim}"
+                                             Style="{StaticResource ChoiceChip}" Margin="0,0,8,6" />
+                                <RadioButton x:Name="ChipMomoCampay" GroupName="MomoProvider"
+                                             Content="{loc:T Settings_Momo_ModeCampay}"
+                                             Style="{StaticResource ChoiceChip}" Margin="0,0,8,6" />
+                            </WrapPanel>
+
+                            <!-- Les champs Campay ne servent qu'en mode « Campay API ». -->
+                            <StackPanel IsEnabled="{Binding IsChecked, ElementName=ChipMomoCampay}">
+                                <TextBlock Text="{loc:T Settings_Momo_BaseUrl}" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtMomoBaseUrl" />
+
+                                <TextBlock Text="{loc:T Settings_Momo_ApiToken}" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtMomoApiToken" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <TextBlock Text="{loc:T Settings_Momo_Username}" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="TxtMomoUsername" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{loc:T Settings_Momo_Password}" Style="{StaticResource FieldLabel}" />
+                                        <PasswordBox x:Name="MomoPasswordBox" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="TxtMomoPasswordHint" Text="{loc:T Settings_EmailPasswordKeep}" FontSize="11"
+                                           Foreground="{DynamicResource ThemeMuted}" Margin="0,4,0,0" Visibility="Collapsed" />
+                            </StackPanel>
+
+                            <Button Content="{loc:T Settings_Momo_SaveBtn}" Style="{StaticResource BtnPrimary}"
+                                    HorizontalAlignment="Left" Margin="0,16,0,0" Click="BtnMomoSave_Click" />
+
+                            <TextBlock x:Name="TxtMomoResult" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
+                                       Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Archive des e-mails .eml (administrateur) : dernière carte de la colonne, elle s'étire. -->
+                    <Border x:Name="EmlCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10"
+                            Padding="22" Margin="0,16,0,0" Visibility="Collapsed">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintTeal}" Margin="0,0,12,0">
+                                    <Viewbox Width="18" Height="18">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="#08A6B5" StrokeThickness="2.2" StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Data="M3,6 L21,6 L21,18 L3,18 Z M3,6 L12,13 L21,6" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <TextBlock Text="{loc:T Settings_Eml_Title}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="{loc:T Settings_Eml_Hint}" Foreground="{DynamicResource ThemeMuted}" FontSize="12"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" />
+                                <TextBlock Text="{loc:T Settings_Eml_Folder}" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtEmlPath" IsReadOnly="True" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="2" Text="{loc:T Settings_Eml_Recent}" Style="{StaticResource FieldLabel}" Margin="0,16,0,5" />
+                            <TextBlock Grid.Row="3" x:Name="TxtEmlCount" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ThemeMuted}" Margin="0,0,0,6" />
+
+                            <Grid Grid.Row="4" MinHeight="96">
+                                <ListBox x:Name="ListEml" BorderThickness="0" Background="Transparent"
+                                         MouseDoubleClick="ListEml_MouseDoubleClick"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,3" ToolTip="{Binding FullPath}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Text="{Binding ModifiedText}" FontSize="12"
+                                                           Foreground="{DynamicResource ThemeMuted}" Margin="12,0,0,0" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="TxtEmlEmpty" Text="{loc:T Settings_Eml_Empty}" FontSize="12.5"
+                                           Foreground="{DynamicResource ThemeMuted}" TextWrapping="Wrap"
+                                           VerticalAlignment="Top" Margin="0,4,0,0" Visibility="Collapsed" />
+                            </Grid>
+
+                            <StackPanel Grid.Row="5" Margin="0,14,0,0">
+                                <WrapPanel>
+                                    <Button Content="{loc:T Settings_Eml_Open}" Style="{StaticResource BtnPrimary}"
+                                            Margin="0,0,10,6" Click="BtnEmlOpen_Click" />
+                                    <Button Content="{loc:T Settings_Eml_Refresh}" Style="{StaticResource BtnLight}"
+                                            Margin="0,0,10,6" Click="BtnEmlRefresh_Click" />
+                                    <Button Content="{loc:T Settings_Eml_CopyPath}" Style="{StaticResource BtnLight}"
+                                            Margin="0,0,0,6" Click="BtnEmlCopyPath_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="TxtEmlMessage" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Visibility="Collapsed" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DockPanel>
             </Grid>
         </StackPanel>
     </ScrollViewer>
