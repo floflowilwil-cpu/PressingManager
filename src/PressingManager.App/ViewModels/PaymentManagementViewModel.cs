@@ -97,6 +97,23 @@ public partial class PaymentManagementViewModel : ObservableObject
     private decimal _orderTotal;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOrderFees), nameof(HasOrderDiscount))]
+    private decimal _orderSubtotal;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOrderDiscount))]
+    private decimal _orderDiscount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOrderFees))]
+    private decimal _orderFees;
+
+    /// <summary>Frais (dont livraison) ajoutés au prix des services : affichés pour que le total encaissé soit lisible.</summary>
+    public bool HasOrderFees => OrderFees > 0m;
+
+    public bool HasOrderDiscount => OrderDiscount > 0m;
+
+    [ObservableProperty]
     private decimal _remainingBalance;
 
     [ObservableProperty]
@@ -610,6 +627,9 @@ public partial class PaymentManagementViewModel : ObservableObject
         PayerEmail = order.CustomerEmail ?? string.Empty;
         _ussdConfirmedReference = null;
         OrderTotal = order.TotalAmount;
+        OrderSubtotal = order.Subtotal;
+        OrderDiscount = order.Discount;
+        OrderFees = order.Fees;
         RemainingBalance = balance;
         IsOrderLoaded = true;
 

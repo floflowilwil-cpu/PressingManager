@@ -12,7 +12,10 @@ public sealed record OrderBillingInfoDto(
     string? OrderNumber = null,
     string? CustomerName = null,
     string? CustomerPhone = null,
-    string? CustomerEmail = null);
+    string? CustomerEmail = null,
+    decimal Subtotal = 0m,
+    decimal Discount = 0m,
+    decimal Fees = 0m);
 
 /// <summary>
 /// Demande d'enregistrement d'un paiement client.

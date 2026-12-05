@@ -163,45 +163,9 @@
                             <TextBlock x:Name="TxtDatabase" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
-
-                <!-- COLONNE DROITE -->
-                <StackPanel Grid.Column="1">
-
-                    <!-- Mot de passe -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,0,16">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintRed}" Margin="0,0,12,0">
-                                    <Viewbox Width="18" Height="18">
-                                        <Canvas Width="24" Height="24">
-                                            <Path Stroke="#D9534F" StrokeThickness="2.2" StrokeLineJoin="Round"
-                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                  Data="M5,11 L19,11 L19,21 L5,21 Z M8,11 L8,7 C8,4.8 9.8,3 12,3 C14.2,3 16,4.8 16,7 L16,11" />
-                                        </Canvas>
-                                    </Viewbox>
-                                </Border>
-                                <TextBlock Text="{loc:T Settings_Password}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                            </StackPanel>
-
-                            <TextBlock Text="{loc:T Settings_CurrentPassword}" Style="{StaticResource FieldLabel}" />
-                            <PasswordBox x:Name="CurrentPasswordBox" />
-
-                            <TextBlock Text="{loc:T Settings_NewPassword}" Style="{StaticResource FieldLabel}" />
-                            <PasswordBox x:Name="NewPasswordBox" />
-
-                            <TextBlock Text="{loc:T Settings_ConfirmPassword}" Style="{StaticResource FieldLabel}" />
-                            <PasswordBox x:Name="ConfirmPasswordBox" />
-
-                            <Button Content="{loc:T Settings_ChangePassword}" Style="{StaticResource BtnPrimary}"
-                                    Margin="0,18,0,0" HorizontalAlignment="Left" Click="BtnChangePassword_Click" />
-
-                            <TextBlock x:Name="TxtPasswordMessage" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="13" />
-                        </StackPanel>
-                    </Border>
 
                     <!-- Session -->
-                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" MinHeight="190">
+                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" MinHeight="190" Margin="0,16,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                 <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintGreen}" Margin="0,0,12,0">
@@ -247,6 +211,92 @@
                                         Margin="10,0,0,0" Click="BtnRestore_Click" />
                             </StackPanel>
                             <TextBlock x:Name="TxtBackupResult" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
+                                       Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- COLONNE DROITE -->
+                <StackPanel Grid.Column="1">
+
+                    <!-- Mot de passe -->
+                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ThemeTintRed}" Margin="0,0,12,0">
+                                    <Viewbox Width="18" Height="18">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Stroke="#D9534F" StrokeThickness="2.2" StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Data="M5,11 L19,11 L19,21 L5,21 Z M8,11 L8,7 C8,4.8 9.8,3 12,3 C14.2,3 16,4.8 16,7 L16,11" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <TextBlock Text="{loc:T Settings_Password}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock Text="{loc:T Settings_CurrentPassword}" Style="{StaticResource FieldLabel}" />
+                            <PasswordBox x:Name="CurrentPasswordBox" />
+
+                            <TextBlock Text="{loc:T Settings_NewPassword}" Style="{StaticResource FieldLabel}" />
+                            <PasswordBox x:Name="NewPasswordBox" />
+
+                            <TextBlock Text="{loc:T Settings_ConfirmPassword}" Style="{StaticResource FieldLabel}" />
+                            <PasswordBox x:Name="ConfirmPasswordBox" />
+
+                            <Button Content="{loc:T Settings_ChangePassword}" Style="{StaticResource BtnPrimary}"
+                                    Margin="0,18,0,0" HorizontalAlignment="Left" Click="BtnChangePassword_Click" />
+
+                            <TextBlock x:Name="TxtPasswordMessage" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="13" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- E-mail / SMTP (administrateur) -->
+                    <Border x:Name="EmailCard" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22"
+                            Margin="0,16,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_Email}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_EmailHint}" Foreground="{DynamicResource ThemeMuted}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,6,0,14" />
+
+                            <CheckBox x:Name="ChkEmailEnabled" Content="{loc:T Settings_EmailEnabled}" Margin="0,0,0,8" />
+
+                            <TextBlock Text="{loc:T Settings_EmailHost}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtSmtpHost" />
+
+                            <Grid Margin="0,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock Text="{loc:T Settings_EmailPort}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="TxtSmtpPort" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" x:Name="ChkSmtpSsl" Content="{loc:T Settings_EmailSsl}"
+                                          VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                            </Grid>
+
+                            <TextBlock Text="{loc:T Settings_EmailUser}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtSmtpUser" />
+
+                            <TextBlock Text="{loc:T Settings_EmailPassword}" Style="{StaticResource FieldLabel}" />
+                            <PasswordBox x:Name="SmtpPasswordBox" />
+                            <TextBlock x:Name="TxtSmtpPasswordHint" Text="{loc:T Settings_EmailPasswordKeep}" FontSize="11"
+                                       Foreground="{DynamicResource ThemeMuted}" Margin="0,4,0,0" Visibility="Collapsed" />
+
+                            <TextBlock Text="{loc:T Settings_EmailFromName}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtSmtpFromName" />
+
+                            <Button Content="{loc:T Settings_EmailSave}" Style="{StaticResource BtnPrimary}"
+                                    HorizontalAlignment="Left" Margin="0,16,0,0" Click="BtnEmailSave_Click" />
+
+                            <TextBlock Text="{loc:T Settings_EmailTestTo}" Style="{StaticResource FieldLabel}" Margin="0,18,0,0" />
+                            <TextBox x:Name="TxtSmtpTestTo" />
+                            <Button Content="{loc:T Settings_EmailTest}" Style="{StaticResource BtnLight}"
+                                    HorizontalAlignment="Left" Margin="0,10,0,0" Click="BtnEmailTest_Click" />
+
+                            <TextBlock x:Name="TxtEmailResult" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
                                        Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
