@@ -63,6 +63,10 @@ public partial class SettingsView : UserControl
         BtnRestore.Visibility = _backup.SupportsRestore ? Visibility.Visible : Visibility.Collapsed;
         TxtBackupHint.Text = Loc.Instance[_backup.SupportsRestore ? "Settings_BackupHintLocal" : "Settings_BackupHintServer"];
 
+        var isLocalDb = _backup.SupportsRestore;
+        TxtDatabase.Text = Loc.Instance[isLocalDb ? "Settings_DbLocal" : "Settings_DbShared"];
+        TxtDatabase.Foreground = new SolidColorBrush(isLocalDb ? Color.FromRgb(0xD9, 0x77, 0x06) : Color.FromRgb(0x2F, 0x85, 0x5A));
+
         ChipThemeLight.IsChecked = !ThemeService.Instance.IsDark;
         ChipThemeDark.IsChecked = ThemeService.Instance.IsDark;
     }

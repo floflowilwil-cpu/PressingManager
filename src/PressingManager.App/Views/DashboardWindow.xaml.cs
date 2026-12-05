@@ -25,6 +25,7 @@ public partial class DashboardWindow : Window
         Payments,
         Statistics,
         Users,
+        Audit,
         Settings
     }
 
@@ -38,6 +39,7 @@ public partial class DashboardWindow : Window
     private readonly PaymentManagementView _paymentManagementView;
     private readonly ReportsView _reportsView;
     private readonly UserManagementView _userManagementView;
+    private readonly AuditLogView _auditLogView;
     private readonly SettingsView _settingsView;
     private readonly IDashboardService _dashboard;
     private readonly ICurrentUserContext _session;
@@ -50,6 +52,7 @@ public partial class DashboardWindow : Window
         PaymentManagementView paymentManagementView,
         ReportsView reportsView,
         UserManagementView userManagementView,
+        AuditLogView auditLogView,
         SettingsView settingsView,
         IDashboardService dashboard,
         ICurrentUserContext session)
@@ -64,6 +67,7 @@ public partial class DashboardWindow : Window
         _paymentManagementView = paymentManagementView ?? throw new ArgumentNullException(nameof(paymentManagementView));
         _reportsView = reportsView ?? throw new ArgumentNullException(nameof(reportsView));
         _userManagementView = userManagementView ?? throw new ArgumentNullException(nameof(userManagementView));
+        _auditLogView = auditLogView ?? throw new ArgumentNullException(nameof(auditLogView));
         _settingsView = settingsView ?? throw new ArgumentNullException(nameof(settingsView));
         _dashboard = dashboard ?? throw new ArgumentNullException(nameof(dashboard));
         _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -75,6 +79,7 @@ public partial class DashboardWindow : Window
         PaymentsHost.Content = _paymentManagementView;
         StatisticsHost.Content = _reportsView;
         UsersHost.Content = _userManagementView;
+        AuditHost.Content = _auditLogView;
         SettingsHost.Content = _settingsView;
 
         _orderProcessingView.PayOrderRequested += async (_, request) =>
@@ -156,6 +161,7 @@ public partial class DashboardWindow : Window
         NavStock.Visibility = VisibleIf(Permission.ViewStock);
         NavStatistics.Visibility = VisibleIf(Permission.ViewReports);
         NavUsers.Visibility = VisibleIf(Permission.ManageUsers);
+        NavAudit.Visibility = VisibleIf(Permission.ViewAuditLog);
     }
 
     private Visibility VisibleIf(Permission permission) =>
@@ -285,6 +291,12 @@ public partial class DashboardWindow : Window
         await _userManagementView.RefreshAsync();
     }
 
+    private async void NavAudit_Click(object sender, RoutedEventArgs e)
+    {
+        SwitchSection(Section.Audit);
+        await _auditLogView.RefreshAsync();
+    }
+
     private async void NavSettings_Click(object sender, RoutedEventArgs e)
     {
         SwitchSection(Section.Settings);
@@ -302,6 +314,7 @@ public partial class DashboardWindow : Window
         PaymentsHost.Visibility = Show(section == Section.Payments);
         StatisticsHost.Visibility = Show(section == Section.Statistics);
         UsersHost.Visibility = Show(section == Section.Users);
+        AuditHost.Visibility = Show(section == Section.Audit);
         SettingsHost.Visibility = Show(section == Section.Settings);
 
         // Les boutons « acces rapide » de l'accueil doivent aussi allumer le bon element du menu.
@@ -313,6 +326,7 @@ public partial class DashboardWindow : Window
         NavPayments.IsChecked = section == Section.Payments;
         NavStatistics.IsChecked = section == Section.Statistics;
         NavUsers.IsChecked = section == Section.Users;
+        NavAudit.IsChecked = section == Section.Audit;
         NavSettings.IsChecked = section == Section.Settings;
 
         FadeIn(section switch
@@ -325,6 +339,7 @@ public partial class DashboardWindow : Window
             Section.Payments => PaymentsHost,
             Section.Statistics => StatisticsHost,
             Section.Users => UsersHost,
+            Section.Audit => AuditHost,
             _ => SettingsHost
         });
     }

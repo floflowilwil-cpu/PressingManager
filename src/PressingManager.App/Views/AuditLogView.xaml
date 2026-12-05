@@ -1,0 +1,71 @@
+<UserControl x:Class="PressingManager.App.Views.AuditLogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:PressingManager.App.Localization"
+             Background="{DynamicResource ThemePage}"
+             Foreground="{DynamicResource ThemeText}">
+    <Grid Margin="32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="{loc:T Audit_Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
+            <TextBlock Text="{loc:T Audit_Subtitle}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
+        </StackPanel>
+
+        <!-- Recherche + actualiser -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="{loc:T Common_Refresh}" Style="{StaticResource BtnLight}"
+                    Margin="12,0,0,0" Click="RefreshButton_Click" />
+            <Border Background="{DynamicResource ThemeSurfaceAlt}" BorderBrush="#0864D9" BorderThickness="1.5"
+                    CornerRadius="8" Height="40">
+                <Grid>
+                    <Viewbox Width="18" Height="18" HorizontalAlignment="Left" Margin="12,0,0,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Stroke="#0864D9" StrokeThickness="2.2" StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="{StaticResource IconSearch}" />
+                        </Canvas>
+                    </Viewbox>
+                    <TextBox x:Name="SearchBox" Margin="38,0,8,0" Padding="0" BorderThickness="0"
+                             Background="Transparent" VerticalContentAlignment="Center"
+                             TextChanged="SearchBox_TextChanged" />
+                    <TextBlock Text="{loc:T Audit_SearchHint}" Margin="40,0,8,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource ThemeMuted}" FontSize="13" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+        </DockPanel>
+
+        <Border Grid.Row="2" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="12">
+            <DataGrid x:Name="LogGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" CanUserAddRows="False"
+                      BorderThickness="0" Background="{DynamicResource ThemeSurface}" RowHeight="34">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{loc:T Audit_ColDate}" Binding="{Binding DateText}" Width="140" />
+                    <DataGridTextColumn Header="{loc:T Audit_ColUser}" Binding="{Binding UserText}" Width="140" />
+                    <DataGridTextColumn Header="{loc:T Audit_ColAction}" Binding="{Binding Action}" Width="190" />
+                    <DataGridTextColumn Header="{loc:T Audit_ColEntity}" Binding="{Binding EntityText}" Width="140" />
+                    <DataGridTextColumn Header="{loc:T Audit_ColDetails}" Binding="{Binding Details}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <TextBlock x:Name="TxtCount" Grid.Row="3" Margin="0,10,0,0" FontSize="12"
+                   Foreground="{DynamicResource ThemeMuted}" />
+    </Grid>
+</UserControl>

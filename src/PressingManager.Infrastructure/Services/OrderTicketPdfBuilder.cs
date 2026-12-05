@@ -128,6 +128,15 @@ public static class OrderTicketPdfBuilder
                         text.Span(expected).Bold();
                     });
 
+                    if (DeliveryInfo.GetAddress(order.Notes) is { } deliveryAddress)
+                    {
+                        col.Item().PaddingTop(2).AlignCenter().Text(text =>
+                        {
+                            text.Span(T("Livraison à : ", "Delivery to: ")).SemiBold();
+                            text.Span(deliveryAddress);
+                        });
+                    }
+
                     col.Item().PaddingTop(6).AlignCenter().Width(90).Image(qr);
 
                     col.Item().Text(text =>

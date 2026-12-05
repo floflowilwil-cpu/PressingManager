@@ -263,6 +263,25 @@
                             </StackPanel>
                         </Grid>
 
+                        <!-- Livraison facultative : sans coche, le client vient recuperer son linge. -->
+                        <CheckBox Content="{loc:T Ord_Dlg_Delivery}" IsChecked="{Binding WantsDelivery}" Margin="0,12,0,0"
+                                  Foreground="{DynamicResource ThemeText}" />
+                        <Grid Margin="0,8,0,0"
+                              Visibility="{Binding WantsDelivery, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="180" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="{loc:T Ord_Dlg_DeliveryAddress}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding DeliveryAddress, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{loc:T Ord_Dlg_DeliveryFee}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding DeliveryFeeText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
                         <StackPanel Margin="0,10,0,0"
                                     Visibility="{Binding CanRegisterPayment, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="{loc:T Ord_Dlg_PaymentMethod}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />

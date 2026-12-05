@@ -33,7 +33,17 @@ public sealed class ReportExportService : IReportExportService
     {
         CheckExportAllowed(rows, filePath);
 
-        var csv = CsvExporter.OrdersToCsv(ToLocal(rows));
+        var localRows = ToLocal(rows);
+
+        if (filePath.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+        {
+            // Vrai fichier Excel : dates lisibles, couleurs, montants formatés.
+            await Task.Run(() => XlsxReportBuilder.BuildOrdersReport(localRows, description, filePath), cancellationToken);
+            await AuditAsync("Excel", description, rows.Count, cancellationToken);
+            return;
+        }
+
+        var csv = CsvExporter.OrdersToCsv(localRows);
 
         // BOM UTF-8 : sans lui, Excel affiche mal les accents.
         await File.WriteAllTextAsync(filePath, csv, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), cancellationToken);

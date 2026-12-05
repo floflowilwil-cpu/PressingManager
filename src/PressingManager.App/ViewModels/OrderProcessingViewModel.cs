@@ -31,8 +31,13 @@ public sealed record ProcessingFilterOption(string Key, OrderStatus? Status, boo
 public sealed record OrderItemDisplayRow(string Summary, string LineTotalText, string? Observations);
 
 /// <summary>Une ligne de la file des commandes.</summary>
-public sealed record ProcessingRow(ProcessingOrderDto Source, decimal TotalAmount = 0m)
+public sealed record ProcessingRow(ProcessingOrderDto Source, decimal TotalAmount = 0m, decimal BalanceDue = 0m, bool IsDelivery = false)
 {
+    /// <summary>Reste a payer ; « — » quand la commande est soldee.</summary>
+    public string BalanceText => BalanceDue > 0m ? MoneyFormatter.FormatFcfa(BalanceDue) : "—";
+
+    public string ModeText => IsDelivery ? Loc.Instance["Ord_ModeDelivery"] : Loc.Instance["Ord_ModePickup"];
+
     public int OrderId => Source.OrderId;
 
     public string OrderIdText => $"#{OrderId}";
@@ -102,6 +107,7 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
     private readonly IEmailNotificationService? _emailService;
 
     private IReadOnlyList<ProcessingOrderDto> _orders = Array.Empty<ProcessingOrderDto>();
+    private IReadOnlyDictionary<int, decimal> _paidByOrder = new Dictionary<int, decimal>();
     private IReadOnlyDictionary<int, OrderDetailsDto> _orderDetailsById = new Dictionary<int, OrderDetailsDto>();
     private IReadOnlyList<OrderStatusHistoryDto> _history = Array.Empty<OrderStatusHistoryDto>();
     private bool _suppressFilterReload;
@@ -162,7 +168,9 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
 
     public bool HasNoTransition => SelectedOrder is not null && NextStatuses.Count == 0;
 
-    public string SummaryText => Loc.Instance.Format("Proc_Summary", Orders.Count, Orders.Count(o => o.IsOverdue));
+    public string SummaryText => SelectedFilter?.Key == "unpaid"
+        ? Loc.Instance.Format("Ord_UnpaidSummary", Orders.Count, MoneyFormatter.FormatFcfa(Orders.Sum(o => o.BalanceDue)))
+        : Loc.Instance.Format("Proc_Summary", Orders.Count, Orders.Count(o => o.IsOverdue));
 
     [ObservableProperty]
     private IReadOnlyList<ProcessingFilterOption> _filters;
@@ -359,9 +367,27 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
         var allDetails = await _orderService.SearchAsync(new OrderSearchDto());
         _orderDetailsById = allDetails.ToDictionary(o => o.Id);
 
+        try
+        {
+            _paidByOrder = await _payments.GetPaidAmountsAsync();
+        }
+        catch (Exception ex) when (ex is BusinessRuleException or PermissionDeniedException)
+        {
+            _paidByOrder = new Dictionary<int, decimal>();
+        }
+
         if (filter?.Key == "all")
         {
             _orders = allDetails.Select(ToProcessingDto).ToList();
+        }
+        else if (filter?.Key == "unpaid")
+        {
+            // Clients qui n'ont pas (entierement) paye : les plus anciennes commandes d'abord.
+            _orders = allDetails
+                .Where(o => BalanceOf(o) > 0m)
+                .OrderBy(o => o.CreatedAt)
+                .Select(ToProcessingDto)
+                .ToList();
         }
         else
         {
@@ -377,6 +403,11 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
         BuildStatusSteps();
         await LoadSelectedOrderDetailsAsync(SelectedOrder);
     }
+
+    private decimal BalanceOf(OrderDetailsDto o) =>
+        o.Status == OrderStatus.Cancelled
+            ? 0m
+            : Math.Max(0m, o.Total - (_paidByOrder.TryGetValue(o.Id, out var paid) ? paid : 0m));
 
     private static ProcessingOrderDto ToProcessingDto(OrderDetailsDto o) =>
         new(
@@ -413,11 +444,13 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
 
         foreach (var order in filtered)
         {
-            var total = _orderDetailsById.TryGetValue(order.OrderId, out var details)
-                ? details.Total
-                : 0m;
+            _orderDetailsById.TryGetValue(order.OrderId, out var details);
 
-            Orders.Add(new ProcessingRow(order, total));
+            Orders.Add(new ProcessingRow(
+                order,
+                details?.Total ?? 0m,
+                details is null ? 0m : BalanceOf(details),
+                DeliveryInfo.GetAddress(details?.Notes) is not null));
         }
 
         // Une commande devenue livree ou annulee peut sortir de la file : alors rien n'est selectionne.
@@ -603,6 +636,11 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
             SelectedOrderBillingText = balance <= 0m
                 ? Loc.Instance.Format("Ord_BillingSummaryPaid", totalFormatted)
                 : Loc.Instance.Format("Ord_BillingSummary", totalFormatted, MoneyFormatter.FormatFcfa(balance));
+
+            if (DeliveryInfo.GetAddress(details?.Notes) is { } address)
+            {
+                SelectedOrderBillingText += "\n" + Loc.Instance.Format("Ord_DeliveryTo", address);
+            }
         }
         catch (Exception ex) when (ex is BusinessRuleException or PermissionDeniedException or InvalidOperationException)
         {
@@ -671,6 +709,7 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
         {
             new("queue", null, false, Loc.Instance["Proc_FilterQueue"]),
             new("overdue", null, true, Loc.Instance["Proc_FilterOverdue"]),
+            new("unpaid", null, false, Loc.Instance["Ord_FilterUnpaid"]),
             new("all", null, false, Loc.Instance["Ord_FilterAll"])
         };
 

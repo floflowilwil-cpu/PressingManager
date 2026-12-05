@@ -123,6 +123,13 @@ public sealed class PaymentService : IPaymentService
         return PaymentRules.GetRemainingBalance(order.TotalAmount, payments);
     }
 
+    public Task<IReadOnlyDictionary<int, decimal>> GetPaidAmountsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        _session?.Require(Permission.ViewOrders);
+        return _paymentRepository.GetPaidAmountsByOrderAsync(cancellationToken);
+    }
+
     public Task CancelAsync(CancelPaymentDto request, CancellationToken cancellationToken = default) =>
         ChangeStatusAsync(request, PaymentStatus.Cancelled, cancellationToken);
 

@@ -100,19 +100,47 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <DockPanel Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Right" Content="{loc:T Common_Refresh}" Command="{Binding LoadCommand}"
-                                Style="{StaticResource LightButton}" Margin="12,0,0,0" />
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding SummaryText}" Foreground="{DynamicResource ThemeMuted}"
-                                   VerticalAlignment="Center" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <StackPanel Margin="0,0,0,10">
+                        <!-- Recherche : bien visible, avec icone et texte d'aide -->
+                        <Border Background="{DynamicResource ThemeSurfaceAlt}" BorderBrush="#0864D9" BorderThickness="1.5"
+                                CornerRadius="8" Margin="0,0,0,10" Height="40"
+                                ToolTip="{loc:T Ord_SearchHint}">
+                            <Grid>
+                                <Viewbox Width="18" Height="18" HorizontalAlignment="Left" Margin="12,0,0,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Stroke="#0864D9" StrokeThickness="2.2" StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              Data="{StaticResource IconSearch}" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBox x:Name="SearchBox" Margin="38,0,8,0" Padding="0" BorderThickness="0"
+                                         Background="Transparent" VerticalContentAlignment="Center"
+                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{loc:T Ord_SearchHint}" Margin="40,0,8,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource ThemeMuted}" FontSize="13" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{loc:T Common_Refresh}" Command="{Binding LoadCommand}"
+                                    Style="{StaticResource LightButton}" Margin="12,0,0,0" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding SummaryText}" Foreground="{DynamicResource ThemeMuted}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             <ComboBox ItemsSource="{Binding Filters}" DisplayMemberPath="Label"
-                                      SelectedItem="{Binding SelectedFilter}" Width="210" />
-                            <TextBox Width="250" Margin="10,0,0,0"
-                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="{loc:T Ord_SearchHint}" />
-                        </StackPanel>
-                    </DockPanel>
+                                      SelectedItem="{Binding SelectedFilter}" Width="200" HorizontalAlignment="Left" />
+                        </DockPanel>
+                    </StackPanel>
 
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Orders}"
                               SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
@@ -124,10 +152,11 @@
                             <DataGridTextColumn Header="{loc:T Ord_ColId}" Binding="{Binding OrderIdText}" Width="58" />
                             <DataGridTextColumn Header="{loc:T Proc_ColNumber}" Binding="{Binding OrderNumber}" Width="160" />
                             <DataGridTextColumn Header="{loc:T Proc_ColCustomer}" Binding="{Binding CustomerName}" Width="*" />
-                            <DataGridTextColumn Header="{loc:T Ord_ColTotal}" Binding="{Binding TotalText}" Width="105" />
+                            <DataGridTextColumn Header="{loc:T Ord_ColTotal}" Binding="{Binding TotalText}" Width="100" />
+                            <DataGridTextColumn Header="{loc:T Ord_ColBalance}" Binding="{Binding BalanceText}" Width="100" />
                             <DataGridTextColumn Header="{loc:T Proc_ColStatus}" Binding="{Binding StatusText}" Width="140" />
                             <DataGridTextColumn Header="{loc:T Proc_ColExpected}" Binding="{Binding ExpectedText}" Width="95" />
-                            <DataGridTextColumn Header="{loc:T Proc_ColItems}" Binding="{Binding ItemCount}" Width="65" />
+                            <DataGridTextColumn Header="{loc:T Ord_ColMode}" Binding="{Binding ModeText}" Width="90" />
                             <DataGridTextColumn Header="{loc:T Proc_ColFlag}" Binding="{Binding FlagText}" Width="95" />
                         </DataGrid.Columns>
                     </DataGrid>
