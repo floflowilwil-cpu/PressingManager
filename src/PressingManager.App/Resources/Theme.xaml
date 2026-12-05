@@ -9,16 +9,13 @@
         Boutons : Style="{StaticResource BtnPrimary}" (bleu), BtnLight (blanc), BtnDanger (rouge).
     -->
 
-    <!-- ===================== COULEURS ===================== -->
+    <!-- ===================== COULEURS =====================
+         Couleurs de marque fixes ci-dessous. Les neutres (fond, cartes, textes, lignes) sont dans Resources/Themes/Light.xaml et Dark.xaml. -->
     <Color x:Key="NavyColor">#0F2A4A</Color>
     <SolidColorBrush x:Key="NavyBrush" Color="#0F2A4A" />
-    <SolidColorBrush x:Key="InkBrush" Color="#12365D" />
     <SolidColorBrush x:Key="BlueBrush" Color="#0864D9" />
     <SolidColorBrush x:Key="TealBrush" Color="#08A6B5" />
     <SolidColorBrush x:Key="IconTealBrush" Color="#14B8A6" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#718096" />
-    <SolidColorBrush x:Key="LineBrush" Color="#E2E8F0" />
-    <SolidColorBrush x:Key="PageBrush" Color="#F3F6FB" />
 
     <!-- ===================== ICONES (grille 24 x 24, trait 2) ===================== -->
     <Geometry x:Key="IconDashboard">M4,4 L10,4 L10,10 L4,10 Z M14,4 L20,4 L20,10 L14,10 Z M4,14 L10,14 L10,20 L4,20 Z M14,14 L20,14 L20,20 L14,20 Z</Geometry>
@@ -171,14 +168,14 @@
     <Style x:Key="BtnPrimary" TargetType="Button" BasedOn="{StaticResource BtnBase}" />
 
     <Style x:Key="BtnLight" TargetType="Button" BasedOn="{StaticResource BtnBase}">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="Foreground" Value="#12365D" />
-        <Setter Property="BorderBrush" Value="#D8E1EC" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
     </Style>
 
     <Style x:Key="BtnDanger" TargetType="Button" BasedOn="{StaticResource BtnBase}">
-        <Setter Property="Background" Value="#FDE6E0" />
-        <Setter Property="Foreground" Value="#A8322F" />
+        <Setter Property="Background" Value="{DynamicResource ThemeTintRed}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeOnRed}" />
     </Style>
 
     <!-- ===================== CHAMPS DE SAISIE ===================== -->
@@ -186,9 +183,10 @@
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="#1F2F46" />
-        <Setter Property="Background" Value="#F8FAFC" />
-        <Setter Property="BorderBrush" Value="#D8E1EC" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeBody}" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeBody}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -223,9 +221,10 @@
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="#1F2F46" />
-        <Setter Property="Background" Value="#F8FAFC" />
-        <Setter Property="BorderBrush" Value="#D8E1EC" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeBody}" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ThemeBody}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -260,7 +259,7 @@
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="9" SnapsToDevicePixels="True">
             <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
-                  Data="M0,0 L4.5,4.5 L9,0" Stroke="#64748B" StrokeThickness="1.8"
+                  Data="M0,0 L4.5,4.5 L9,0" Stroke="{DynamicResource ThemeMuted}" StrokeThickness="1.8"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
         </Border>
         <ControlTemplate.Triggers>
@@ -275,7 +274,7 @@
 
     <Style TargetType="ComboBoxItem">
         <Setter Property="Padding" Value="10,8" />
-        <Setter Property="Foreground" Value="#12365D" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Template">
@@ -288,10 +287,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="#EAF3FF" />
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource ThemeHover}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="#DCEBFF" />
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource ThemeSelected}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -303,9 +302,9 @@
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="12,7,34,7" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="#1F2F46" />
-        <Setter Property="Background" Value="#F8FAFC" />
-        <Setter Property="BorderBrush" Value="#D8E1EC" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeBody}" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
@@ -329,7 +328,7 @@
                                PopupAnimation="Fade" IsOpen="{TemplateBinding IsDropDownOpen}">
                             <Border MinWidth="{Binding ActualWidth, ElementName=Toggle}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                    Background="White" BorderBrush="#D8E1EC" BorderThickness="1"
+                                    Background="{DynamicResource ThemeSurface}" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1"
                                     CornerRadius="10" Padding="4" Margin="0,4,10,10" SnapsToDevicePixels="True">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.18" Color="#0F2A4A" />
@@ -351,14 +350,14 @@
     </Style>
 
     <Style TargetType="CheckBox">
-        <Setter Property="Foreground" Value="#344B62" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeBody}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
 
     <Style TargetType="Separator">
-        <Setter Property="Background" Value="#E2E8F0" />
+        <Setter Property="Background" Value="{DynamicResource ThemeLine}" />
         <Setter Property="Height" Value="1" />
     </Style>
 
@@ -372,12 +371,12 @@
 
     <!-- ===================== TABLEAUX (meme rendu que Statistiques) ===================== -->
     <Style TargetType="DataGrid">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="Foreground" Value="#24364B" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeBody}" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="RowBackground" Value="White" />
-        <Setter Property="AlternatingRowBackground" Value="#FAFCFE" />
-        <Setter Property="HorizontalGridLinesBrush" Value="#EDF2F7" />
+        <Setter Property="RowBackground" Value="{DynamicResource ThemeSurface}" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource ThemeSurfaceAlt}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource ThemeLine}" />
         <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HeadersVisibility" Value="Column" />
@@ -390,8 +389,8 @@
     </Style>
 
     <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="#F3F6FB" />
-        <Setter Property="Foreground" Value="#12365D" />
+        <Setter Property="Background" Value="{DynamicResource ThemePage}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="12,8" />
@@ -416,16 +415,16 @@
 
     <Style TargetType="DataGridRow">
         <Setter Property="MinHeight" Value="38" />
-        <Setter Property="Foreground" Value="#24364B" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeBody}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#EEF6FF" />
+                <Setter Property="Background" Value="{DynamicResource ThemeHover}" />
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="#DCEBFF" />
-                <Setter Property="Foreground" Value="#0B3A75" />
+                <Setter Property="Background" Value="{DynamicResource ThemeSelected}" />
+                <Setter Property="Foreground" Value="{DynamicResource ThemeSelectedText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -433,22 +432,22 @@
     <!-- ===================== MODELES REUTILISABLES ===================== -->
     <Style x:Key="FieldLabel" TargetType="TextBlock">
         <Setter Property="Margin" Value="0,12,0,5" />
-        <Setter Property="Foreground" Value="#718096" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="SectionTitle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="#12365D" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
         <Setter Property="FontSize" Value="17" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="CardPanel" TargetType="Border">
-        <Setter Property="Background" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource ThemeSurface}" />
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="20" />
-        <Setter Property="BorderBrush" Value="#E8EEF5" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 

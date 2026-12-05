@@ -11,7 +11,8 @@
         WindowStartupLocation="CenterScreen"
         WindowStyle="SingleBorderWindow"
         ResizeMode="CanResize"
-        Background="#F3F7FF">
+        Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
 
     <!-- RESSOURCES ET STYLES -->
     <Window.Resources>
@@ -115,13 +116,13 @@
             <Setter Property="BorderBrush" Value="#C9DCFA"/>
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeSurface}"/>
             <Setter Property="Margin" Value="0,0,0,22"/>
 
             <Style.Triggers>
                 <Trigger Property="IsKeyboardFocusWithin" Value="True">
                     <Setter Property="BorderBrush" Value="#08A6B5"/>
-                    <Setter Property="Background" Value="#F0FCFF"/>
+                    <Setter Property="Background" Value="{DynamicResource ThemeTintTeal}"/>
                     <Setter Property="BorderThickness" Value="2"/>
                 </Trigger>
             </Style.Triggers>
@@ -143,7 +144,7 @@
         </Grid>
 
         <!-- PANNEAU DROIT : CONNEXION -->
-        <Grid Grid.Column="1" Background="#F3F7FF">
+        <Grid Grid.Column="1" Background="{DynamicResource ThemePage}">
 
             <Grid Margin="25,15">
 
@@ -215,7 +216,7 @@
                                    TextWrapping="Wrap"/>
 
                         <!-- CARTE DE CONNEXION -->
-                        <Border Background="White"
+                        <Border Background="{DynamicResource ThemeSurface}"
                                 CornerRadius="22"
                                 Padding="24">
 

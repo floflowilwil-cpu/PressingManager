@@ -6,7 +6,8 @@
         Title="{loc:T Receipt_WindowTitle}"
         Width="540" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="#F4F6F9">
+        Background="{DynamicResource ThemeSurfaceAlt}"
+        Foreground="{DynamicResource ThemeText}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
@@ -47,9 +48,9 @@
 
             <!-- Zone imprimable (Confirmation visuelle + Ticket de recu officiel) -->
             <Border x:Name="ReceiptVisual"
-                    Background="White"
+                    Background="{DynamicResource ThemeSurface}"
                     CornerRadius="14"
-                    BorderBrush="#E2E8F0"
+                    BorderBrush="{DynamicResource ThemeLine}"
                     BorderThickness="1">
                 <Border.Effect>
                     <DropShadowEffect Color="#0F2A4A" Opacity="0.08" BlurRadius="18" ShadowDepth="4" />
@@ -87,7 +88,7 @@
                     </Border>
 
                     <!-- Illustration vectorielle stylée de validation du paiement -->
-                    <Border Background="#F0FDF4" Padding="20,18" BorderBrush="#DCFCE7" BorderThickness="0,0,0,1">
+                    <Border Background="{DynamicResource ThemeTintGreen}" Padding="20,18" BorderBrush="#DCFCE7" BorderThickness="0,0,0,1">
                         <StackPanel HorizontalAlignment="Center">
                             <Grid Width="92" Height="92" HorizontalAlignment="Center">
                                 <!-- Halo externe -->
@@ -116,10 +117,10 @@
                             </Grid>
 
                             <TextBlock Text="{loc:T Receipt_SuccessTitle}"
-                                       FontSize="18" FontWeight="Bold" Foreground="#065F46"
+                                       FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeOnGreen}"
                                        HorizontalAlignment="Center" Margin="0,10,0,2" />
                             <TextBlock Text="{Binding RecordedOnText}"
-                                       HorizontalAlignment="Center" Foreground="#047857" FontSize="12" FontWeight="SemiBold" />
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource ThemeOnGreen}" FontSize="12" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
 
@@ -137,77 +138,77 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,10">
-                                <TextBlock Text="{loc:T Receipt_LabelClient}" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
-                                <TextBlock Text="{Binding CustomerName}" FontSize="13" FontWeight="SemiBold" Foreground="#0F2A4A" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:T Receipt_LabelClient}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
+                                <TextBlock Text="{Binding CustomerName}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" Margin="0,2,0,0" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,10">
-                                <TextBlock Text="{loc:T Receipt_LabelOrder}" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
-                                <TextBlock Text="{Binding OrderNumber}" FontSize="13" FontWeight="SemiBold" Foreground="#0F2A4A" Margin="0,2,0,0" />
+                                <TextBlock Text="{loc:T Receipt_LabelOrder}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
+                                <TextBlock Text="{Binding OrderNumber}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" Margin="0,2,0,0" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,10">
-                                <TextBlock Text="{loc:T Receipt_LabelMethod}" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                                <TextBlock Text="{loc:T Receipt_LabelMethod}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
                                 <Border HorizontalAlignment="Left" CornerRadius="6" Padding="8,4" Margin="0,4,0,0">
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#E0F2FE" />
+                                            <Setter Property="Background" Value="{DynamicResource ThemeTintBlue}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Method}" Value="{x:Static enums:PaymentMethod.Cash}">
-                                                    <Setter Property="Background" Value="#DCFCE7" />
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeTintGreen}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Method}" Value="{x:Static enums:PaymentMethod.MtnMobileMoney}">
-                                                    <Setter Property="Background" Value="#FEF3C7" />
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeTintAmber}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Method}" Value="{x:Static enums:PaymentMethod.OrangeMoney}">
-                                                    <Setter Property="Background" Value="#FFEDD5" />
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeTintAmber}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <TextBlock Text="{Binding MethodLabel}" FontSize="12" FontWeight="Bold" Foreground="#0F2A4A" />
+                                    <TextBlock Text="{Binding MethodLabel}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
                                 </Border>
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,10">
-                                <TextBlock Text="{loc:T Receipt_LabelCashier}" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
-                                <TextBlock Text="{Binding CashierName}" FontSize="13" FontWeight="SemiBold" Foreground="#0F2A4A" Margin="0,2,0,0" />
+                                <TextBlock Text="{loc:T Receipt_LabelCashier}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
+                                <TextBlock Text="{Binding CashierName}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" Margin="0,2,0,0" />
                             </StackPanel>
 
                             <StackPanel Grid.Row="2" Grid.ColumnSpan="2"
                                         Visibility="{Binding HasReference, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="{loc:T Receipt_LabelReference}" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
-                                <TextBlock Text="{Binding Reference}" FontSize="13" FontWeight="SemiBold" Foreground="#0F2A4A" Margin="0,2,0,0" />
+                                <TextBlock Text="{loc:T Receipt_LabelReference}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
+                                <TextBlock Text="{Binding Reference}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" Margin="0,2,0,0" />
                             </StackPanel>
                         </Grid>
 
                         <!-- Encadre Montants -->
-                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
+                        <Border Background="{DynamicResource ThemeSurfaceAlt}" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1" CornerRadius="10" Padding="14">
                             <StackPanel>
                                 <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="{loc:T Receipt_OrderTotal}" Foreground="#475569" FontSize="12" />
-                                    <TextBlock Text="{Binding OrderTotal, StringFormat='{}{0:N2}'}" HorizontalAlignment="Right" Foreground="#0F2A4A" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBlock Text="{loc:T Receipt_OrderTotal}" Foreground="{DynamicResource ThemeMuted}" FontSize="12" />
+                                    <TextBlock Text="{Binding OrderTotal, StringFormat='{}{0:N2}'}" HorizontalAlignment="Right" Foreground="{DynamicResource ThemeTitle}" FontWeight="SemiBold" FontSize="12" />
                                 </Grid>
                                 <Grid Margin="0,0,0,8">
-                                    <TextBlock Text="{loc:T Receipt_AmountPaid}" Foreground="#065F46" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:T Receipt_AmountPaid}" Foreground="{DynamicResource ThemeOnGreen}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding AmountPaid, StringFormat='{}{0:N2}'}" HorizontalAlignment="Right" Foreground="#10B981" FontWeight="Bold" FontSize="18" />
                                 </Grid>
-                                <Separator Background="#E2E8F0" Margin="0,2,0,8" />
+                                <Separator Background="{DynamicResource ThemeLine}" Margin="0,2,0,8" />
                                 <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="{loc:T Receipt_TotalPaid}" Foreground="#475569" FontSize="12" />
-                                    <TextBlock Text="{Binding TotalPaidOnOrder, StringFormat='{}{0:N2}'}" HorizontalAlignment="Right" Foreground="#0F2A4A" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBlock Text="{loc:T Receipt_TotalPaid}" Foreground="{DynamicResource ThemeMuted}" FontSize="12" />
+                                    <TextBlock Text="{Binding TotalPaidOnOrder, StringFormat='{}{0:N2}'}" HorizontalAlignment="Right" Foreground="{DynamicResource ThemeTitle}" FontWeight="SemiBold" FontSize="12" />
                                 </Grid>
                                 <Grid>
-                                    <TextBlock Text="{loc:T Receipt_RemainingBalance}" Foreground="#475569" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:T Receipt_RemainingBalance}" Foreground="{DynamicResource ThemeMuted}" FontSize="12" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBlock Text="{Binding RemainingBalance, StringFormat='{}{0:N2}'}" Foreground="#0F2A4A" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding RemainingBalance, StringFormat='{}{0:N2}'}" Foreground="{DynamicResource ThemeTitle}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <Border CornerRadius="5" Padding="8,3">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#FEF3C7" />
+                                                    <Setter Property="Background" Value="{DynamicResource ThemeTintAmber}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsFullyPaid}" Value="True">
-                                                            <Setter Property="Background" Value="#DCFCE7" />
+                                                            <Setter Property="Background" Value="{DynamicResource ThemeTintGreen}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -215,10 +216,10 @@
                                             <TextBlock Text="{Binding StatusBadgeText}" FontSize="10" FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#92400E" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource ThemeOnAmber}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsFullyPaid}" Value="True">
-                                                                <Setter Property="Foreground" Value="#166534" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource ThemeOnGreen}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -254,7 +255,7 @@
                                 <Rectangle Width="1" Fill="#0F2A4A" Margin="1,0" />
                                 <Rectangle Width="3" Fill="#0F2A4A" Margin="1,0" />
                             </StackPanel>
-                            <TextBlock Text="{Binding ReceiptNumber}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,4,0,2" />
+                            <TextBlock Text="{Binding ReceiptNumber}" FontSize="10" Foreground="{DynamicResource ThemeMuted}" HorizontalAlignment="Center" Margin="0,4,0,2" />
                             <TextBlock Text="{loc:T Receipt_Thanks}" FontSize="11" FontWeight="SemiBold" Foreground="#14B8A6" HorizontalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>

@@ -3,13 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:enums="clr-namespace:PressingManager.Core.Enums;assembly=PressingManager.Core"
              xmlns:loc="clr-namespace:PressingManager.App.Localization"
-             Background="#F3F6FB">
+             Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,10,0,4" />
-            <Setter Property="Foreground" Value="#0F2A4A" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTitle}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="12" />
         </Style>
@@ -48,8 +49,8 @@
         <Style x:Key="MethodCardButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Margin" Value="0,0,8,0" />
-            <Setter Property="Background" Value="#F8FAFC" />
-            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceAlt}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeLine}" />
             <Setter Property="BorderThickness" Value="1.5" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -101,8 +102,8 @@
                     </Viewbox>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{loc:T Pay_Title}" FontSize="22" FontWeight="Bold" Foreground="#0F2A4A" />
-                    <TextBlock Text="{loc:T Pay_Subtitle}" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="{loc:T Pay_Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
+                    <TextBlock Text="{loc:T Pay_Subtitle}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
                 </StackPanel>
             </StackPanel>
 
@@ -110,12 +111,12 @@
             <Border Grid.Column="1" CornerRadius="8" Padding="14,8" VerticalAlignment="Center">
                 <Border.Style>
                     <Style TargetType="Border">
-                        <Setter Property="Background" Value="#FEE2E2" />
+                        <Setter Property="Background" Value="{DynamicResource ThemeTintRed}" />
                         <Setter Property="BorderBrush" Value="#FECACA" />
                         <Setter Property="BorderThickness" Value="1" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsCashSessionOpen}" Value="True">
-                                <Setter Property="Background" Value="#DCFCE7" />
+                                <Setter Property="Background" Value="{DynamicResource ThemeTintGreen}" />
                                 <Setter Property="BorderBrush" Value="#A7F3D0" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -124,10 +125,10 @@
                 <TextBlock Text="{Binding CashStatusLabel}" FontWeight="SemiBold" FontSize="12">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="#991B1B" />
+                            <Setter Property="Foreground" Value="{DynamicResource ThemeOnRed}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsCashSessionOpen}" Value="True">
-                                    <Setter Property="Foreground" Value="#065F46" />
+                                    <Setter Property="Foreground" Value="{DynamicResource ThemeOnGreen}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -141,7 +142,7 @@
             <StackPanel>
 
                 <!-- Carte 1 : Commande & Solde -->
-                <Border Background="White" CornerRadius="10" Padding="18" Margin="0,0,0,14">
+                <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="18" Margin="0,0,0,14">
                     <StackPanel>
                         <TextBlock Text="{loc:T Pay_Section1Title}" FontWeight="Bold" Foreground="#14B8A6" FontSize="14" Margin="0,0,0,10" />
 
@@ -159,7 +160,7 @@
                                     Style="{StaticResource RoundedButton}" />
                         </Grid>
 
-                        <Border Background="#F8FAFC" CornerRadius="8" Padding="14" Margin="0,12,0,0"
+                        <Border Background="{DynamicResource ThemeSurfaceAlt}" CornerRadius="8" Padding="14" Margin="0,12,0,0"
                                 Visibility="{Binding IsOrderLoaded, Converter={StaticResource BoolToVisibility}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -170,22 +171,22 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:T Pay_OrderNumber}" FontSize="11" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding OrderNumber}" FontWeight="Bold" Foreground="#0F2A4A" FontSize="14" Margin="0,2,0,0" />
+                                    <TextBlock Text="{loc:T Pay_OrderNumber}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" />
+                                    <TextBlock Text="{Binding OrderNumber}" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" FontSize="14" Margin="0,2,0,0" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{loc:T Pay_Customer}" FontSize="11" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding CustomerName}" FontWeight="Bold" Foreground="#0F2A4A" FontSize="14" Margin="0,2,0,0" />
+                                    <TextBlock Text="{loc:T Pay_Customer}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" />
+                                    <TextBlock Text="{Binding CustomerName}" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" FontSize="14" Margin="0,2,0,0" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{loc:T Pay_TotalBilled}" FontSize="11" Foreground="#64748B" />
-                                    <TextBlock Text="{Binding OrderTotal, StringFormat='{}{0:N2}'}" FontWeight="Bold" Foreground="#0F2A4A" FontSize="14" Margin="0,2,0,0" />
+                                    <TextBlock Text="{loc:T Pay_TotalBilled}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" />
+                                    <TextBlock Text="{Binding OrderTotal, StringFormat='{}{0:N2}'}" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" FontSize="14" Margin="0,2,0,0" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="3">
-                                    <TextBlock Text="{loc:T Pay_RemainingBalance}" FontSize="11" Foreground="#64748B" />
+                                    <TextBlock Text="{loc:T Pay_RemainingBalance}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" />
                                     <TextBlock Text="{Binding RemainingBalance, StringFormat='{}{0:N2}'}" FontWeight="Bold" Foreground="#10B981" FontSize="16" Margin="0,2,0,0" />
                                 </StackPanel>
                             </Grid>
@@ -194,7 +195,7 @@
                 </Border>
 
                 <!-- Carte 2 : Choix visuel du moyen de paiement + Validation -->
-                <Border Background="White" CornerRadius="10" Padding="18" Margin="0,0,0,14">
+                <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="18" Margin="0,0,0,14">
                     <StackPanel>
                         <TextBlock Text="{loc:T Pay_Section2Title}" FontWeight="Bold" Foreground="#14B8A6" FontSize="14" Margin="0,0,0,12" />
 
@@ -212,7 +213,7 @@
                                     <Style TargetType="Button" BasedOn="{StaticResource MethodCardButton}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsCashSelected}" Value="True">
-                                                <Setter Property="Background" Value="#ECFDF5" />
+                                                <Setter Property="Background" Value="{DynamicResource ThemeTintGreen}" />
                                                 <Setter Property="BorderBrush" Value="#10B981" />
                                                 <Setter Property="BorderThickness" Value="2" />
                                             </DataTrigger>
@@ -220,7 +221,7 @@
                                     </Style>
                                 </Button.Style>
                                 <StackPanel HorizontalAlignment="Center">
-                                    <Border Width="36" Height="36" CornerRadius="18" Background="#DCFCE7" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                    <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource ThemeTintGreen}" HorizontalAlignment="Center" Margin="0,0,0,6">
                                         <Viewbox Width="20" Height="20">
                                             <Canvas Width="24" Height="24">
                                                 <Path Stroke="#10B981" StrokeThickness="2" StrokeLineJoin="Round"
@@ -228,7 +229,7 @@
                                             </Canvas>
                                         </Viewbox>
                                     </Border>
-                                    <TextBlock Text="{loc:T Pay_CardCash}" FontWeight="Bold" FontSize="12" Foreground="#0F2A4A" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{loc:T Pay_CardCash}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
@@ -238,7 +239,7 @@
                                     <Style TargetType="Button" BasedOn="{StaticResource MethodCardButton}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsMtnSelected}" Value="True">
-                                                <Setter Property="Background" Value="#FFFBEB" />
+                                                <Setter Property="Background" Value="{DynamicResource ThemeTintAmber}" />
                                                 <Setter Property="BorderBrush" Value="#F59E0B" />
                                                 <Setter Property="BorderThickness" Value="2" />
                                             </DataTrigger>
@@ -247,9 +248,9 @@
                                 </Button.Style>
                                 <StackPanel HorizontalAlignment="Center">
                                     <Border Width="36" Height="36" CornerRadius="18" Background="#FFCC00" HorizontalAlignment="Center" Margin="0,0,0,6">
-                                        <TextBlock Text="MTN" FontWeight="ExtraBold" FontSize="11" Foreground="#0F2A4A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Text="MTN" FontWeight="ExtraBold" FontSize="11" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Text="{loc:T Pay_CardMtn}" FontWeight="Bold" FontSize="12" Foreground="#0F2A4A" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{loc:T Pay_CardMtn}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
@@ -259,7 +260,7 @@
                                     <Style TargetType="Button" BasedOn="{StaticResource MethodCardButton}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsOrangeSelected}" Value="True">
-                                                <Setter Property="Background" Value="#FFF7ED" />
+                                                <Setter Property="Background" Value="{DynamicResource ThemeTintAmber}" />
                                                 <Setter Property="BorderBrush" Value="#EA580C" />
                                                 <Setter Property="BorderThickness" Value="2" />
                                             </DataTrigger>
@@ -270,7 +271,7 @@
                                     <Border Width="36" Height="36" CornerRadius="18" Background="#FF7900" HorizontalAlignment="Center" Margin="0,0,0,6">
                                         <TextBlock Text="OM" FontWeight="ExtraBold" FontSize="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Text="{loc:T Pay_CardOrange}" FontWeight="Bold" FontSize="12" Foreground="#0F2A4A" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{loc:T Pay_CardOrange}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
@@ -280,7 +281,7 @@
                                     <Style TargetType="Button" BasedOn="{StaticResource MethodCardButton}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsOtherSelected}" Value="True">
-                                                <Setter Property="Background" Value="#EFF6FF" />
+                                                <Setter Property="Background" Value="{DynamicResource ThemeTintBlue}" />
                                                 <Setter Property="BorderBrush" Value="#0F2A4A" />
                                                 <Setter Property="BorderThickness" Value="2" />
                                             </DataTrigger>
@@ -288,7 +289,7 @@
                                     </Style>
                                 </Button.Style>
                                 <StackPanel HorizontalAlignment="Center">
-                                    <Border Width="36" Height="36" CornerRadius="18" Background="#E0F2FE" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                    <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource ThemeTintBlue}" HorizontalAlignment="Center" Margin="0,0,0,6">
                                         <Viewbox Width="18" Height="18">
                                             <Canvas Width="24" Height="24">
                                                 <Path Stroke="#0F2A4A" StrokeThickness="2" StrokeLineJoin="Round"
@@ -296,7 +297,7 @@
                                             </Canvas>
                                         </Viewbox>
                                     </Border>
-                                    <TextBlock Text="{loc:T Pay_CardOther}" FontWeight="Bold" FontSize="12" Foreground="#0F2A4A" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{loc:T Pay_CardOther}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                         </Grid>
@@ -319,7 +320,7 @@
                         </Grid>
 
                         <!-- Zone Mobile Money : numero payeur + envoi prompt USSD + reference -->
-                        <Border Background="#FFFBEB"
+                        <Border Background="{DynamicResource ThemeTintAmber}"
                                 BorderBrush="#FDE68A"
                                 BorderThickness="1"
                                 CornerRadius="8"
@@ -355,7 +356,7 @@
                                 <TextBlock Text="{Binding MobileMoneyModeLabel}"
                                            FontSize="11"
                                            FontWeight="SemiBold"
-                                           Foreground="#92400E"
+                                           Foreground="{DynamicResource ThemeOnAmber}"
                                            Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
@@ -375,7 +376,7 @@
                 </Border>
 
                 <!-- Carte confirmation dernier recu genere -->
-                <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1.5" CornerRadius="10" Padding="14" Margin="0,0,0,14"
+                <Border Background="{DynamicResource ThemeTintGreen}" BorderBrush="#A7F3D0" BorderThickness="1.5" CornerRadius="10" Padding="14" Margin="0,0,0,14"
                         Visibility="{Binding HasLatestReceipt, Converter={StaticResource BoolToVisibility}}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -394,8 +395,8 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:T Pay_LatestReceiptReady}" FontWeight="Bold" Foreground="#065F46" FontSize="13" />
-                            <TextBlock Text="{Binding LatestReceiptSummary}" Foreground="#047857" FontSize="12" Margin="0,2,0,0" />
+                            <TextBlock Text="{loc:T Pay_LatestReceiptReady}" FontWeight="Bold" Foreground="{DynamicResource ThemeOnGreen}" FontSize="13" />
+                            <TextBlock Text="{Binding LatestReceiptSummary}" Foreground="{DynamicResource ThemeOnGreen}" FontSize="12" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <Button Grid.Column="2" Content="{loc:T Pay_ViewPrintReceiptBtn}" Command="{Binding OpenLatestReceiptCommand}"
@@ -404,11 +405,12 @@
                 </Border>
 
                 <!-- Carte 3 : Historique des paiements de la commande -->
-                <Border Background="White" CornerRadius="10" Padding="18">
+                <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="18">
                     <StackPanel>
                         <TextBlock Text="{loc:T Pay_Section3Title}" FontWeight="Bold" Foreground="#14B8A6" FontSize="14" Margin="0,0,0,10" />
 
-                        <DataGrid ItemsSource="{Binding OrderPayments}" SelectedItem="{Binding SelectedPayment, Mode=TwoWay}"
+                        <Grid>
+                                                <DataGrid ItemsSource="{Binding OrderPayments}" SelectedItem="{Binding SelectedPayment, Mode=TwoWay}"
                                   AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                                   HeadersVisibility="Column" GridLinesVisibility="Horizontal" CanUserAddRows="False"
                                   MinHeight="140">
@@ -422,6 +424,12 @@
                                 <DataGridTextColumn Header="{loc:T Pay_ColReason}" Binding="{Binding CancelReason}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
+
+                        <TextBlock Text="{Binding PaymentHistoryHint}" Foreground="{DynamicResource ThemeMuted}" FontSize="13"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="20,30,20,0" IsHitTestVisible="False"
+                                   Visibility="{Binding HasPaymentHistoryHint, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
 
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
@@ -446,7 +454,7 @@
         </ScrollViewer>
 
         <!-- Colonne droite : Caisse et Depenses -->
-        <Border Grid.Row="1" Grid.Column="1" Padding="18" Background="White" CornerRadius="10">
+        <Border Grid.Row="1" Grid.Column="1" Padding="18" Background="{DynamicResource ThemeSurface}" CornerRadius="10">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <TextBlock Text="{loc:T Pay_CashSectionTitle}" FontWeight="Bold" Foreground="#14B8A6" FontSize="14" />
@@ -483,13 +491,13 @@
                     <Button Content="{loc:T Pay_SaveExpenseBtn}" Command="{Binding CreateExpenseCommand}"
                             Style="{StaticResource RoundedButton}" Margin="0,10,0,12" />
 
-                    <TextBlock Text="{loc:T Pay_RecentExpenses}" FontWeight="SemiBold" Foreground="#0F2A4A" FontSize="12" Margin="0,4,0,6" />
+                    <TextBlock Text="{loc:T Pay_RecentExpenses}" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" FontSize="12" Margin="0,4,0,6" />
                     <ItemsControl ItemsSource="{Binding RecentExpenses}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#F8FAFC" CornerRadius="6" Padding="8" Margin="0,0,0,6">
+                                <Border Background="{DynamicResource ThemeSurfaceAlt}" CornerRadius="6" Padding="8" Margin="0,0,0,6">
                                     <Grid>
-                                        <TextBlock Text="{Binding Category}" FontWeight="SemiBold" Foreground="#0F2A4A" FontSize="12" />
+                                        <TextBlock Text="{Binding Category}" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" FontSize="12" />
                                         <TextBlock Text="{Binding Amount, StringFormat='{}{0:N2}'}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#C0392B" FontSize="12" />
                                     </Grid>
                                 </Border>

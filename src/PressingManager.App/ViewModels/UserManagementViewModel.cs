@@ -51,6 +51,11 @@ public partial class UserManagementViewModel : ObservableObject
 
     public bool IsAccessDenied => !CanManageUsers;
 
+    public bool HasSelection => SelectedUser is not null;
+
+    /// <summary>Vrai quand des comptes existent mais qu'aucun ne correspond à la recherche.</summary>
+    public bool IsEmptySearchResult => _all.Count > 0 && Users.Count == 0;
+
     public void RefreshPermissions()
     {
         OnPropertyChanged(nameof(CanManageUsers));
@@ -62,6 +67,15 @@ public partial class UserManagementViewModel : ObservableObject
 
     [ObservableProperty]
     private UserRow? _selectedUser;
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    private string _editFullName = string.Empty;
+
+    [ObservableProperty]
+    private UserRole _editRole = UserRole.FrontDesk;
 
     [ObservableProperty]
     private string _newFullName = string.Empty;
@@ -91,7 +105,21 @@ public partial class UserManagementViewModel : ObservableObject
     {
         RecoveryCode = null;
         Message = null;
+        OnPropertyChanged(nameof(HasSelection));
+
+        // Le formulaire « Modifier » se remplit avec le compte choisi dans la liste.
+        if (value is not null)
+        {
+            EditFullName = value.FullName;
+            EditRole = value.Source.Role;
+        }
+        else
+        {
+            EditFullName = string.Empty;
+        }
     }
+
+    partial void OnSearchTextChanged(string value) => RebuildRows(SelectedUser?.Id);
 
     [RelayCommand]
     private Task LoadAsync() =>
@@ -112,6 +140,26 @@ public partial class UserManagementViewModel : ObservableObject
 
         await RefreshAsync();
     }, "Users_Created");
+
+    [RelayCommand]
+    private Task UpdateSelectedAsync() => RunAsync(async () =>
+    {
+        var user = RequireSelection();
+
+        await _users.UpdateAsync(new UpdateUserDto(user.Id, EditFullName, EditRole));
+
+        await RefreshAsync(user.Id);
+    }, "Users_Updated");
+
+    [RelayCommand]
+    private Task DeleteSelectedAsync() => RunAsync(async () =>
+    {
+        var user = RequireSelection();
+
+        await _users.DeleteAsync(user.Id);
+
+        await RefreshAsync(null);
+    }, "Users_Deleted");
 
     [RelayCommand]
     private Task ToggleActiveAsync() => RunAsync(async () =>
@@ -168,10 +216,12 @@ public partial class UserManagementViewModel : ObservableObject
     {
         Users.Clear();
 
-        foreach (var user in _all)
+        foreach (var user in UserSearch.Filter(_all, SearchText, role => Loc.Instance.Role(role)))
         {
             Users.Add(new UserRow(user));
         }
+
+        OnPropertyChanged(nameof(IsEmptySearchResult));
 
         SelectedUser = Users.FirstOrDefault(
             user => user.Id == keepSelectionId);
@@ -189,6 +239,7 @@ public partial class UserManagementViewModel : ObservableObject
         Roles = BuildRoles();
 
         OnPropertyChanged(nameof(NewRole));
+        OnPropertyChanged(nameof(EditRole));
 
         RebuildRows(SelectedUser?.Id);
     }

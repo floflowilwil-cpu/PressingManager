@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
 using System.Windows.Media;
+using Microsoft.Extensions.DependencyInjection;
 using PressingManager.App.Localization;
 using PressingManager.App.ViewModels;
 using PressingManager.App.Views;
@@ -17,9 +18,17 @@ namespace PressingManager.App
 
         public MainWindow(
             LoginViewModel viewModel,
-            DashboardWindow dashboardWindow)
+            DashboardWindow dashboardWindow,
+            IServiceProvider services)
         {
             InitializeComponent();
+
+            txtForgotPassword.MouseLeftButtonUp += (_, _) =>
+            {
+                var dialog = services.GetRequiredService<ForgotPasswordWindow>();
+                dialog.Owner = this;
+                dialog.ShowDialog();
+            };
 
             _viewModel = viewModel;
             _dashboardWindow = dashboardWindow;

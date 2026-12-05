@@ -16,6 +16,7 @@ public static class AuditActions
     public const string UserUpdated = "UserUpdated";
     public const string UserActivated = "UserActivated";
     public const string UserDeactivated = "UserDeactivated";
+    public const string UserDeleted = "UserDeleted";
     public const string PasswordReset = "PasswordReset";
     public const string PasswordChanged = "PasswordChanged";
     public const string RecoveryCodeGenerated = "RecoveryCodeGenerated";

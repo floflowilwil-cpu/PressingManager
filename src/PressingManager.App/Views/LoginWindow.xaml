@@ -4,18 +4,19 @@
         Title="Pressing Manager - Connexion"
         Width="420" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
-        Background="#F4F6F9">
+        Background="{DynamicResource ThemeSurfaceAlt}"
+        Foreground="{DynamicResource ThemeText}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,12,0,4" />
-            <Setter Property="Foreground" Value="#0F2A4A" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTitle}" />
         </Style>
     </Window.Resources>
 
-    <Border Margin="24" Padding="28" Background="White" CornerRadius="8">
+    <Border Margin="24" Padding="28" Background="{DynamicResource ThemeSurface}" CornerRadius="8">
         <StackPanel>
-            <TextBlock Text="PRESSING MANAGER" FontSize="22" FontWeight="Bold" Foreground="#0F2A4A" />
+            <TextBlock Text="PRESSING MANAGER" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
             <TextBlock Text="{Binding Subtitle}" Foreground="#14B8A6" FontSize="14" Margin="0,4,0,8" TextWrapping="Wrap" />
 
             <StackPanel Visibility="{Binding IsSetupMode, Converter={StaticResource BoolToVisibility}}">

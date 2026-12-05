@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Palette sombre. Les ecrans utilisent {DynamicResource ThemeXxx} : ThemeService echange ce fichier a chaud. -->
+    <SolidColorBrush x:Key="ThemePage" Color="#0E1726" />
+    <SolidColorBrush x:Key="ThemeSurface" Color="#162235" />
+    <SolidColorBrush x:Key="ThemeSurfaceAlt" Color="#1B2A40" />
+    <SolidColorBrush x:Key="ThemeLine" Color="#2C3E57" />
+    <SolidColorBrush x:Key="ThemeTitle" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="ThemeText" Color="#DCE6F2" />
+    <SolidColorBrush x:Key="ThemeBody" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="ThemeMuted" Color="#94A3B8" />
+    <SolidColorBrush x:Key="ThemeHover" Color="#1E3350" />
+    <SolidColorBrush x:Key="ThemeSelected" Color="#27497A" />
+    <SolidColorBrush x:Key="ThemeSelectedText" Color="#E6F0FF" />
+    <SolidColorBrush x:Key="ThemeTintBlue" Color="#1B3556" />
+    <SolidColorBrush x:Key="ThemeTintTeal" Color="#12404A" />
+    <SolidColorBrush x:Key="ThemeTintGreen" Color="#143A2E" />
+    <SolidColorBrush x:Key="ThemeTintRed" Color="#43232A" />
+    <SolidColorBrush x:Key="ThemeTintAmber" Color="#3F3216" />
+    <SolidColorBrush x:Key="ThemeOnGreen" Color="#6EE7B7" />
+    <SolidColorBrush x:Key="ThemeOnAmber" Color="#FCD34D" />
+    <SolidColorBrush x:Key="ThemeOnRed" Color="#FCA5A5" />
+
+</ResourceDictionary>

@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:PressingManager.App.Localization"
-             Background="#F3F6FB">
+             Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -10,13 +11,13 @@
         <!-- Palette alignee sur le tableau de bord : marine #0F2A47 / #12365D, bleu #0864D9, turquoise #08A6B5 -->
 
         <Style x:Key="CardLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#718096" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#12365D" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
             <Setter Property="FontSize" Value="17" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
@@ -36,9 +37,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Box" Background="White" CornerRadius="8" Padding="14,8"
-                                BorderBrush="#D8E1EC" BorderThickness="1">
-                            <ContentPresenter x:Name="Text" TextElement.Foreground="#12365D"
+                        <Border x:Name="Box" Background="{DynamicResource ThemeSurface}" CornerRadius="8" Padding="14,8"
+                                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
+                            <ContentPresenter x:Name="Text" TextElement.Foreground="{DynamicResource ThemeText}"
                                               TextElement.FontWeight="SemiBold" TextElement.FontSize="12.5" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -64,13 +65,13 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Line" BorderBrush="Transparent" BorderThickness="0,0,0,3" Padding="0,4,0,6">
-                            <ContentPresenter x:Name="Text" TextElement.Foreground="#718096"
+                            <ContentPresenter x:Name="Text" TextElement.Foreground="{DynamicResource ThemeMuted}"
                                               TextElement.FontWeight="SemiBold" TextElement.FontSize="13" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Line" Property="BorderBrush" Value="#08A6B5" />
-                                <Setter TargetName="Text" Property="TextElement.Foreground" Value="#12365D" />
+                                <Setter TargetName="Text" Property="TextElement.Foreground" Value="{DynamicResource ThemeText}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -111,7 +112,7 @@
         <Grid Margin="32">
 
             <!-- ACCES REFUSE (tout autre role que l'administrateur) -->
-            <Border Background="White" CornerRadius="10" Padding="30" VerticalAlignment="Top"
+            <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="30" VerticalAlignment="Top"
                     Visibility="{Binding IsAccessDenied, Converter={StaticResource BoolToVisibility}}">
                 <TextBlock Text="{loc:T Stats_AccessDenied}"
                            FontSize="16" Foreground="#C0392B" TextWrapping="Wrap" />
@@ -138,8 +139,8 @@
                             </Viewbox>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:T Stats_Title}" FontSize="22" FontWeight="Bold" Foreground="#0F2A4A" />
-                            <TextBlock Text="{loc:T Stats_Subtitle}" FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="{loc:T Stats_Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
+                            <TextBlock Text="{loc:T Stats_Subtitle}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -169,7 +170,7 @@
                 <UniformGrid Columns="3" Margin="0,0,-14,22">
 
                     <!-- Recettes -->
-                    <Border Style="{StaticResource KpiCard}" Background="#DDF5EC">
+                    <Border Style="{StaticResource KpiCard}" Background="{DynamicResource ThemeTintGreen}">
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource KpiIconBadge}">
                                 <Viewbox Width="22" Height="22">
@@ -182,14 +183,14 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{loc:T Stats_Revenue}" FontSize="13" FontWeight="SemiBold" Foreground="#16845B" />
-                                <TextBlock Text="{Binding CollectedText}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="#0B5E40" />
+                                <TextBlock Text="{Binding CollectedText}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ThemeOnGreen}" />
                                 <TextBlock Text="{Binding CollectedTrendText}" FontSize="12" FontWeight="SemiBold" Foreground="#16845B" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <!-- Depenses -->
-                    <Border Style="{StaticResource KpiCard}" Background="#FDE6E0">
+                    <Border Style="{StaticResource KpiCard}" Background="{DynamicResource ThemeTintRed}">
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource KpiIconBadge}">
                                 <Viewbox Width="22" Height="22">
@@ -202,7 +203,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{loc:T Stats_Expenses}" FontSize="13" FontWeight="SemiBold" Foreground="#D9534F" />
-                                <TextBlock Text="{Binding ExpensesText}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="#A8322F" />
+                                <TextBlock Text="{Binding ExpensesText}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ThemeOnRed}" />
                                 <TextBlock Text="{Binding ExpensesTrendText}" FontSize="12" FontWeight="SemiBold" Foreground="#D9534F" />
                             </StackPanel>
                         </StackPanel>
@@ -222,10 +223,10 @@
                         </Border.Resources>
                         <Border.Style>
                             <Style TargetType="Border" BasedOn="{StaticResource KpiCard}">
-                                <Setter Property="Background" Value="#DDF5EC" />
+                                <Setter Property="Background" Value="{DynamicResource ThemeTintGreen}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsNetNegative}" Value="True">
-                                        <Setter Property="Background" Value="#FDE6E0" />
+                                        <Setter Property="Background" Value="{DynamicResource ThemeTintRed}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -267,15 +268,15 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Evolution -->
-                    <Border Background="White" CornerRadius="10" Padding="22" Margin="0,0,16,0">
+                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,16,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,18">
                                 <TextBlock Text="{loc:T Stats_TrendTitle}" Style="{StaticResource SectionTitle}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Ellipse Width="9" Height="9" Fill="#08A6B5" Margin="0,0,5,0" />
-                                    <TextBlock Text="{loc:T Stats_Revenue}" FontSize="12" Foreground="#718096" Margin="0,0,14,0" />
+                                    <TextBlock Text="{loc:T Stats_Revenue}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" Margin="0,0,14,0" />
                                     <Ellipse Width="9" Height="9" Fill="#0864D9" Margin="0,0,5,0" />
-                                    <TextBlock Text="{loc:T Stats_Expenses}" FontSize="12" Foreground="#718096" />
+                                    <TextBlock Text="{loc:T Stats_Expenses}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
                                 </StackPanel>
                             </Grid>
 
@@ -287,11 +288,11 @@
 
                                 <!-- Axe vertical (hauteur utile = 170, comme ReportsViewModel.PlotHeight) -->
                                 <Grid Height="170" VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding AxisTopText}" FontSize="11" Foreground="#718096"
+                                    <TextBlock Text="{Binding AxisTopText}" FontSize="11" Foreground="{DynamicResource ThemeMuted}"
                                                VerticalAlignment="Top" Margin="0,-8,6,0" TextAlignment="Right" />
-                                    <TextBlock Text="{Binding AxisMiddleText}" FontSize="11" Foreground="#718096"
+                                    <TextBlock Text="{Binding AxisMiddleText}" FontSize="11" Foreground="{DynamicResource ThemeMuted}"
                                                VerticalAlignment="Center" Margin="0,0,6,0" TextAlignment="Right" />
-                                    <TextBlock Text="0" FontSize="11" Foreground="#718096"
+                                    <TextBlock Text="0" FontSize="11" Foreground="{DynamicResource ThemeMuted}"
                                                VerticalAlignment="Bottom" Margin="0,0,6,-8" TextAlignment="Right" />
                                 </Grid>
 
@@ -303,9 +304,9 @@
 
                                     <!-- Lignes de repere -->
                                     <Grid Grid.Row="0">
-                                        <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" VerticalAlignment="Top" />
-                                        <Border BorderBrush="#EDF2F7" BorderThickness="0,1,0,0" VerticalAlignment="Center" />
-                                        <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" VerticalAlignment="Bottom" Margin="0,0,0,-1" />
+                                        <Border BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0" VerticalAlignment="Top" />
+                                        <Border BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0" VerticalAlignment="Center" />
+                                        <Border BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,1,0,0" VerticalAlignment="Bottom" Margin="0,0,0,-1" />
                                     </Grid>
 
                                     <!-- Barres -->
@@ -336,7 +337,7 @@
 
                                                     <!-- Marges negatives : le texte peut deborder de la colonne etroite sans etre coupe -->
                                                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Label}"
-                                                               FontSize="11" Foreground="#718096" TextAlignment="Center"
+                                                               FontSize="11" Foreground="{DynamicResource ThemeMuted}" TextAlignment="Center"
                                                                TextWrapping="NoWrap" Margin="-24,8,-24,0" />
                                                 </Grid>
                                             </DataTemplate>
@@ -344,7 +345,7 @@
                                     </ItemsControl>
 
                                     <TextBlock Grid.Row="0" Text="{loc:T Stats_NoChartData}"
-                                               Foreground="#718096" FontSize="13" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource ThemeMuted}" FontSize="13" HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
                                                Visibility="{Binding HasNoChartData, Converter={StaticResource BoolToVisibility}}" />
                                 </Grid>
@@ -353,7 +354,7 @@
                     </Border>
 
                     <!-- Repartition des services -->
-                    <Border Grid.Column="1" Background="White" CornerRadius="10" Padding="22">
+                    <Border Grid.Column="1" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22">
                         <StackPanel>
                             <TextBlock Text="{loc:T Stats_ServicesTitle}" Style="{StaticResource SectionTitle}" Margin="0,0,0,18" />
 
@@ -365,7 +366,7 @@
 
                                 <!-- Anneau (160 x 160 : centre 80, comme ReportsViewModel) -->
                                 <Grid Width="160" Height="160" VerticalAlignment="Center" Margin="0,0,18,0">
-                                    <Ellipse Stroke="#EDF2F7" StrokeThickness="26" Margin="17" />
+                                    <Ellipse Stroke="{DynamicResource ThemeLine}" StrokeThickness="26" Margin="17" />
 
                                     <ItemsControl ItemsSource="{Binding ServiceSlices}">
                                         <ItemsControl.ItemsPanel>
@@ -385,8 +386,8 @@
                                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                                                 Visibility="{Binding HasServiceData, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="{Binding ServiceTotalText}" FontSize="20" FontWeight="Bold"
-                                                   Foreground="#12365D" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{loc:T Stats_Billed}" FontSize="11" Foreground="#718096" HorizontalAlignment="Center" />
+                                                   Foreground="{DynamicResource ThemeText}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{loc:T Stats_Billed}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </Grid>
 
@@ -398,15 +399,15 @@
                                                 <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Fill="{Binding Color}"
                                                          Margin="0,0,8,0" VerticalAlignment="Center" />
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" FontWeight="SemiBold"
-                                                           Foreground="#12365D" Margin="10,0,0,0" />
-                                                <TextBlock Text="{Binding Name}" Foreground="#4A5568" TextTrimming="CharacterEllipsis" />
+                                                           Foreground="{DynamicResource ThemeText}" Margin="10,0,0,0" />
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource ThemeMuted}" TextTrimming="CharacterEllipsis" />
                                             </DockPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
 
                                 <TextBlock Grid.ColumnSpan="2" Text="{loc:T Stats_NoServiceData}"
-                                           Foreground="#718096" FontSize="13" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource ThemeMuted}" FontSize="13" HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Visibility="{Binding HasNoServiceData, Converter={StaticResource BoolToVisibility}}" />
                             </Grid>
@@ -415,7 +416,7 @@
                 </Grid>
 
                 <!-- DETAIL : COMMANDES / SOLDES DUS / A RECUPERER -->
-                <Border Background="White" CornerRadius="10" Padding="22">
+                <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22">
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
@@ -438,16 +439,16 @@
                         </Grid>
 
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding DisplayedCountText}"
-                                   Foreground="#718096" FontSize="12" Margin="0,8,0,0" />
+                                   Foreground="{DynamicResource ThemeMuted}" FontSize="12" Margin="0,8,0,0" />
 
                         <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
                                   HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                  HorizontalGridLinesBrush="#EDF2F7" CanUserAddRows="False"
-                                  BorderThickness="0" Background="White" RowHeight="34" MaxHeight="340">
+                                  HorizontalGridLinesBrush="{DynamicResource ThemeLine}" CanUserAddRows="False"
+                                  BorderThickness="0" Background="{DynamicResource ThemeSurface}" RowHeight="34" MaxHeight="340">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="Background" Value="#F3F6FB" />
-                                    <Setter Property="Foreground" Value="#12365D" />
+                                    <Setter Property="Background" Value="{DynamicResource ThemePage}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                     <Setter Property="Padding" Value="10,8" />
                                     <Setter Property="BorderThickness" Value="0" />
