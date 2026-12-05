@@ -7,7 +7,8 @@
         SizeToContent="Height"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="#F3F6FB">
+        Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -22,30 +23,30 @@
                            Text="MTN Mobile Money (*126#)"
                            FontSize="17"
                            FontWeight="Bold"
-                           Foreground="#0F2A4A" />
+                           Foreground="{DynamicResource ThemeTitle}" />
                 <TextBlock x:Name="TxtOrderSummary"
                            Text="Commande"
                            FontSize="12"
-                           Foreground="#0F2A4A"
+                           Foreground="{DynamicResource ThemeTitle}"
                            Margin="0,3,0,0" />
             </StackPanel>
         </Border>
 
         <!-- Corps -->
-        <Border Grid.Row="1" Background="White" Margin="18" Padding="18" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Border Grid.Row="1" Background="{DynamicResource ThemeSurface}" Margin="18" Padding="18" CornerRadius="12" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1">
             <StackPanel>
-                <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                <Border Background="{DynamicResource ThemeSurfaceAlt}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:T Ussd_PhoneLabel}" FontSize="11" Foreground="#64748B" />
-                            <TextBlock x:Name="TxtPhoneNumber" Text="+237 6..." FontSize="15" FontWeight="Bold" Foreground="#0F2A4A" />
+                            <TextBlock Text="{loc:T Ussd_PhoneLabel}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" />
+                            <TextBlock x:Name="TxtPhoneNumber" Text="+237 6..." FontSize="15" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                            <TextBlock Text="{loc:T Ussd_AmountLabel}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right" />
+                            <TextBlock Text="{loc:T Ussd_AmountLabel}" FontSize="11" Foreground="{DynamicResource ThemeMuted}" HorizontalAlignment="Right" />
                             <TextBlock x:Name="TxtAmount" Text="0 FCFA" FontSize="16" FontWeight="Bold" Foreground="#10B981" HorizontalAlignment="Right" />
                         </StackPanel>
                     </Grid>
@@ -53,8 +54,8 @@
 
                 <!-- Panneau Simulation -->
                 <StackPanel x:Name="SimulationPanel" Visibility="Collapsed">
-                    <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
-                        <TextBlock Text="{loc:T Ussd_SimBanner}" FontSize="12" Foreground="#92400E" TextWrapping="Wrap" />
+                    <Border Background="{DynamicResource ThemeTintAmber}" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                        <TextBlock Text="{loc:T Ussd_SimBanner}" FontSize="12" Foreground="{DynamicResource ThemeOnAmber}" TextWrapping="Wrap" />
                     </Border>
 
                     <TextBlock Text="{loc:T Ussd_PinPrompt}" Style="{StaticResource FieldLabel}" Margin="0,2,0,4" />
@@ -63,8 +64,8 @@
 
                 <!-- Panneau Campay Live -->
                 <StackPanel x:Name="LivePanel" Visibility="Collapsed">
-                    <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                        <TextBlock x:Name="TxtLiveBanner" Text="{loc:T Ussd_LiveWaiting}" FontSize="12.5" Foreground="#065F46" TextWrapping="Wrap" />
+                    <Border Background="{DynamicResource ThemeTintGreen}" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <TextBlock x:Name="TxtLiveBanner" Text="{loc:T Ussd_LiveWaiting}" FontSize="12.5" Foreground="{DynamicResource ThemeOnGreen}" TextWrapping="Wrap" />
                     </Border>
                 </StackPanel>
 

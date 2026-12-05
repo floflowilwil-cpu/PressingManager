@@ -2,13 +2,14 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:PressingManager.App.Localization"
-             Background="#F3F6FB">
+             Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,12,0,5" />
-            <Setter Property="Foreground" Value="#718096" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
@@ -21,11 +22,15 @@
             <Setter Property="Margin" Value="0,12,0,0" />
         </Style>
 
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BtnDanger}">
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+
     </UserControl.Resources>
 
     <Grid Margin="32">
         <!-- ACCES REFUSE (tout autre role que l'administrateur) -->
-        <Border Background="White" CornerRadius="10" Padding="30" VerticalAlignment="Top"
+        <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="30" VerticalAlignment="Top"
                 Visibility="{Binding IsAccessDenied, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="{loc:T Users_AccessDenied}" FontSize="16" Foreground="#C0392B" TextWrapping="Wrap" />
         </Border>
@@ -33,9 +38,10 @@
         <Grid Visibility="{Binding CanManageUsers, Converter={StaticResource BoolToVisibility}}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="340" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
@@ -53,16 +59,24 @@
                     </Viewbox>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{loc:T Users_Title}" FontSize="22" FontWeight="Bold" Foreground="#0F2A4A" />
-                    <TextBlock Text="{loc:T Users_Subtitle}" FontSize="12" Foreground="#64748B" />
+                    <TextBlock Text="{loc:T Users_Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
+                    <TextBlock Text="{loc:T Users_Subtitle}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
                 </StackPanel>
             </StackPanel>
 
-            <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="12" Margin="0,0,16,0">
+            <!-- Recherche -->
+            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,16,12">
+                <TextBlock Text="{loc:T Users_SearchLabel}" Style="{StaticResource FieldLabel}" Margin="0,0,0,5" />
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <!-- Liste des comptes -->
+            <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="12" Margin="0,0,16,0">
+                <Grid>
                 <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" CanUserAddRows="False"
-                          BorderThickness="0" Background="White" RowHeight="34">
+                          BorderThickness="0" Background="{DynamicResource ThemeSurface}" RowHeight="34">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:T Users_ColName}" Binding="{Binding FullName}" Width="*" />
                         <DataGridTextColumn Header="{loc:T Users_ColUser}" Binding="{Binding Username}" Width="130" />
@@ -72,9 +86,14 @@
                                             Binding="{Binding LastLoginLocal, StringFormat='dd/MM/yyyy HH:mm'}" Width="150" />
                     </DataGrid.Columns>
                 </DataGrid>
+
+                <TextBlock Text="{loc:T Users_NoResult}" Foreground="{DynamicResource ThemeMuted}" FontSize="13"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Visibility="{Binding IsEmptySearchResult, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
             </Border>
 
-            <Border Grid.Row="1" Grid.Column="1" Padding="16" Background="White" CornerRadius="10">
+            <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Padding="16" Background="{DynamicResource ThemeSurface}" CornerRadius="10">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="{loc:T Users_NewAccount}" FontWeight="Bold" Foreground="#08A6B5" />
@@ -99,21 +118,41 @@
 
                         <TextBlock Text="{loc:T Users_Selected}" FontWeight="Bold" Foreground="#08A6B5" />
 
-                        <Button Content="{loc:T Users_Toggle}" Command="{Binding ToggleActiveCommand}"
-                                Style="{StaticResource PrimaryButton}" />
+                        <!-- Tant qu'aucun compte n'est choisi dans la liste, ces actions sont grisées. -->
+                        <StackPanel IsEnabled="{Binding HasSelection}">
+                            <TextBlock Text="{loc:T Users_FullName}" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding EditFullName, UpdateSourceTrigger=PropertyChanged}" />
 
-                        <TextBlock Text="{loc:T Users_NewPassword}" Style="{StaticResource FieldLabel}" />
-                        <PasswordBox x:Name="ResetPasswordBox" PasswordChanged="ResetPasswordBox_PasswordChanged" />
-                        <Button Content="{loc:T Users_Reset}" Command="{Binding ResetPasswordCommand}"
-                                Style="{StaticResource PrimaryButton}" />
+                            <TextBlock Text="{loc:T Users_Role}" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding Roles}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding EditRole}" />
 
-                        <Button Content="{loc:T Users_RecoveryButton}" Command="{Binding GenerateRecoveryCodeCommand}"
-                                Style="{StaticResource LightButton}" />
+                            <Button Content="{loc:T Users_SaveChanges}" Command="{Binding UpdateSelectedCommand}"
+                                    Style="{StaticResource PrimaryButton}" />
+
+                            <Separator Margin="0,18" />
+
+                            <Button Content="{loc:T Users_Toggle}" Command="{Binding ToggleActiveCommand}"
+                                    Style="{StaticResource LightButton}" Margin="0,0,0,0" />
+
+                            <TextBlock Text="{loc:T Users_NewPassword}" Style="{StaticResource FieldLabel}" />
+                            <PasswordBox x:Name="ResetPasswordBox" PasswordChanged="ResetPasswordBox_PasswordChanged" />
+                            <Button Content="{loc:T Users_Reset}" Command="{Binding ResetPasswordCommand}"
+                                    Style="{StaticResource PrimaryButton}" />
+
+                            <Button Content="{loc:T Users_RecoveryButton}" Command="{Binding GenerateRecoveryCodeCommand}"
+                                    Style="{StaticResource LightButton}" />
+
+                            <Separator Margin="0,18" />
+
+                            <Button Content="{loc:T Users_Delete}" Click="BtnDelete_Click"
+                                    Style="{StaticResource DangerButton}" Margin="0,0,0,0" />
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
 
-            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Message}" Margin="0,12,0,0"
+            <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Message}" Margin="0,12,0,0"
                        TextWrapping="Wrap" FontSize="14">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">

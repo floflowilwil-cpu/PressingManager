@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:PressingManager.App.Localization"
-             Background="#F3F6FB">
+             Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
     <UserControl.Resources>
         <!-- Pressing Manager / Personne 3 : theme visuel renforce -->
         <SolidColorBrush x:Key="UiNavy" Color="#142B45" />
@@ -15,7 +16,7 @@
 
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,12,0,5" />
-            <Setter Property="Foreground" Value="#718096" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMuted}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
@@ -53,8 +54,8 @@
                 </Viewbox>
             </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{loc:T Svc_Title}" FontSize="25" FontWeight="Bold" Foreground="#142B45" />
-                <TextBlock Text="{loc:T Svc_Subtitle}" FontSize="12" Foreground="#64748B" />
+                <TextBlock Text="{loc:T Svc_Title}" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
+                <TextBlock Text="{loc:T Svc_Subtitle}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
             </StackPanel>
         </StackPanel>
 
@@ -66,7 +67,7 @@
                 <RowDefinition Height="190" />
             </Grid.RowDefinitions>
 
-            <Border Background="White" BorderBrush="#E8EEF5" BorderThickness="1" CornerRadius="12" Padding="16">
+            <Border Background="{DynamicResource ThemeSurface}" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1" CornerRadius="12" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -74,13 +75,13 @@
                     </Grid.RowDefinitions>
 
                     <CheckBox Content="{loc:T Svc_ShowInactive}" IsChecked="{Binding IncludeInactive, Mode=TwoWay}"
-                              Margin="0,0,0,8" Foreground="#12365D" />
+                              Margin="0,0,0,8" Foreground="{DynamicResource ThemeText}" />
 
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Services}"
                               SelectedItem="{Binding SelectedService, Mode=TwoWay}"
                               AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" CanUserAddRows="False"
-                              BorderThickness="0" Background="White" RowHeight="42">
+                              BorderThickness="0" Background="{DynamicResource ThemeSurface}" RowHeight="42">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:T Svc_ColName}" Binding="{Binding Name}" Width="170" />
                             <DataGridTextColumn Header="{loc:T Svc_ColDescription}" Binding="{Binding Description}" Width="*" />
@@ -94,10 +95,10 @@
             <TextBlock Grid.Row="1" Text="{loc:T Svc_PriceHistory}" FontWeight="Bold" Foreground="#0F8F91"
                        Margin="2,14,0,6" />
 
-            <Border Grid.Row="2" Background="White" BorderBrush="#E8EEF5" BorderThickness="1" CornerRadius="12" Padding="16">
+            <Border Grid.Row="2" Background="{DynamicResource ThemeSurface}" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1" CornerRadius="12" Padding="16">
                 <DataGrid ItemsSource="{Binding PriceHistory}" AutoGenerateColumns="False" IsReadOnly="True"
                           SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                          CanUserAddRows="False" BorderThickness="0" Background="White" RowHeight="38">
+                          CanUserAddRows="False" BorderThickness="0" Background="{DynamicResource ThemeSurface}" RowHeight="38">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:T Svc_ColUnit}" Binding="{Binding UnitText}" Width="130" />
                         <DataGridTextColumn Header="{loc:T Svc_ColAmount}" Binding="{Binding AmountText}" Width="130" />
@@ -110,10 +111,10 @@
         </Grid>
 
         <!-- DROITE : formulaires (masques en lecture seule) -->
-        <Border Grid.Row="1" Grid.Column="1" Padding="18" Background="White" BorderBrush="#E8EEF5" BorderThickness="1" CornerRadius="12">
+        <Border Grid.Row="1" Grid.Column="1" Padding="18" Background="{DynamicResource ThemeSurface}" BorderBrush="{DynamicResource ThemeLine}" BorderThickness="1" CornerRadius="12">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="{loc:T Svc_ReadOnly}" TextWrapping="Wrap" Foreground="#64748B"
+                    <TextBlock Text="{loc:T Svc_ReadOnly}" TextWrapping="Wrap" Foreground="{DynamicResource ThemeMuted}"
                                Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVisibility}}" />
 
                     <StackPanel Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}">

@@ -8,7 +8,8 @@
         MinHeight="680"
         MinWidth="1100"
         WindowStartupLocation="CenterScreen"
-        Background="#F3F6FB">
+        Background="{DynamicResource ThemePage}"
+        Foreground="{DynamicResource ThemeText}">
 
     <Window.Resources>
 
@@ -91,15 +92,15 @@
         </Grid.ColumnDefinitions>
 
         <!-- Barre superieure : le menu est accessible a la demande -->
-        <Border Grid.Row="0" Grid.Column="1" Background="White" Padding="16,6"
-                BorderBrush="#E5EAF1" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource ThemeSurface}" Padding="16,6"
+                BorderBrush="{DynamicResource ThemeLine}" BorderThickness="0,0,0,1">
             <DockPanel LastChildFill="True">
                 <Button x:Name="BtnToggleMenu" DockPanel.Dock="Left" Content="☰"
-                        Width="42" Height="38" FontSize="21" Foreground="#0F2A4A"
+                        Width="42" Height="38" FontSize="21" Foreground="{DynamicResource ThemeTitle}"
                         Background="Transparent" BorderThickness="0" Cursor="Hand"
                         ToolTip="Ouvrir ou fermer le menu" Click="BtnToggleMenu_Click" />
                 <TextBlock Text="Tableau de bord" VerticalAlignment="Center"
-                           FontSize="16" FontWeight="SemiBold" Foreground="#0F2A4A" Margin="12,0,0,0" />
+                           FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTitle}" Margin="12,0,0,0" />
             </DockPanel>
         </Border>
 
@@ -220,8 +221,8 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock x:Name="TxtWelcome" Text="{loc:T Dashboard_Welcome}" FontSize="22"
-                                       FontWeight="Bold" Foreground="#0F2A4A" />
-                            <TextBlock Text="{loc:T Dashboard_Subtitle}" FontSize="12" Foreground="#64748B" />
+                                       FontWeight="Bold" Foreground="{DynamicResource ThemeTitle}" />
+                            <TextBlock Text="{loc:T Dashboard_Subtitle}" FontSize="12" Foreground="{DynamicResource ThemeMuted}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -232,7 +233,7 @@
                 <!-- Cartes d'indicateurs -->
                 <UniformGrid Columns="4" Margin="0,0,-14,22">
 
-                    <Border Style="{StaticResource KpiCard}" Background="#E3EEFF">
+                    <Border Style="{StaticResource KpiCard}" Background="{DynamicResource ThemeTintBlue}">
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource KpiIconBadge}">
                                 <Viewbox Width="22" Height="22">
@@ -245,13 +246,13 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{loc:T Dash_OrdersToday}" FontSize="13" FontWeight="SemiBold" Foreground="#0864D9" />
-                                <TextBlock x:Name="TxtOrdersToday" Text="—" FontSize="22" FontWeight="Bold" Foreground="#0B3A75" />
+                                <TextBlock x:Name="TxtOrdersToday" Text="—" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeSelectedText}" />
                                 <TextBlock Text=" " FontSize="12" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource KpiCard}" Background="#DDF3F5">
+                    <Border Style="{StaticResource KpiCard}" Background="{DynamicResource ThemeTintTeal}">
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource KpiIconBadge}">
                                 <Viewbox Width="22" Height="22">
@@ -270,7 +271,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource KpiCard}" Background="#DDF5EC">
+                    <Border Style="{StaticResource KpiCard}" Background="{DynamicResource ThemeTintGreen}">
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource KpiIconBadge}">
                                 <Viewbox Width="22" Height="22">
@@ -284,13 +285,13 @@
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{loc:T Dash_RevenueToday}" FontSize="13" FontWeight="SemiBold" Foreground="#16845B" />
                                 <TextBlock x:Name="TxtRevenueToday" Text="—" FontSize="22" FontWeight="Bold"
-                                           TextTrimming="CharacterEllipsis" Foreground="#0B5E40" />
+                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ThemeOnGreen}" />
                                 <TextBlock Text=" " FontSize="12" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource KpiCard}" Background="#FDE6E0">
+                    <Border Style="{StaticResource KpiCard}" Background="{DynamicResource ThemeTintRed}">
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource KpiIconBadge}">
                                 <Viewbox Width="22" Height="22">
@@ -304,7 +305,7 @@
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{loc:T Dash_Outstanding}" FontSize="13" FontWeight="SemiBold" Foreground="#D9534F" />
                                 <TextBlock x:Name="TxtOutstanding" Text="—" FontSize="22" FontWeight="Bold"
-                                           TextTrimming="CharacterEllipsis" Foreground="#A8322F" />
+                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ThemeOnRed}" />
                                 <TextBlock x:Name="TxtUnpaidSub" Text=" " FontSize="12" FontWeight="SemiBold" Foreground="#D9534F" />
                             </StackPanel>
                         </StackPanel>
@@ -318,29 +319,29 @@
                         <ColumnDefinition Width="2*" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Background="White" CornerRadius="10" Padding="22" Margin="0,0,16,0">
+                    <Border Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22" Margin="0,0,16,0">
                         <StackPanel>
                             <TextBlock Text="{loc:T Dash_StockAlerts}" Style="{StaticResource SectionTitle}" Margin="0,0,0,14" />
                             <ItemsControl x:Name="StockAlertsList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#FFF4F2" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                        <Border Background="{DynamicResource ThemeTintRed}" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
                                             <DockPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontWeight="SemiBold"
                                                            Foreground="#C0392B" Margin="12,0,0,0" />
-                                                <TextBlock Text="{Binding Name}" Foreground="#12365D" FontWeight="SemiBold"
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource ThemeText}" FontWeight="SemiBold"
                                                            TextTrimming="CharacterEllipsis" />
                                             </DockPanel>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock x:Name="TxtNoAlert" Text="{loc:T Dash_NoAlert}" Foreground="#718096" FontSize="13"
+                            <TextBlock x:Name="TxtNoAlert" Text="{loc:T Dash_NoAlert}" Foreground="{DynamicResource ThemeMuted}" FontSize="13"
                                        TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="1" Background="White" CornerRadius="10" Padding="22">
+                    <Border Grid.Column="1" Background="{DynamicResource ThemeSurface}" CornerRadius="10" Padding="22">
                         <StackPanel>
                             <TextBlock Text="{loc:T Dash_QuickAccess}" Style="{StaticResource SectionTitle}" Margin="0,0,0,14" />
                             <Button x:Name="QuickCustomers" Content="{loc:T Nav_Clients}" Style="{StaticResource BtnLight}"

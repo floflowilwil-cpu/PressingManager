@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using PressingManager.App.Localization;
 using PressingManager.App.ViewModels;
 
 namespace PressingManager.App.Views;
 
-/// <summary>Reserve a l'administrateur (permission ManageUsers, verifiee aussi dans UserService).</summary>
+/// <summary>Reserve a l'administrateur (permission ManageUsers, verifiee aussi dans UserService). Onglet « Utilisateurs » du menu principal.</summary>
 public partial class UserManagementView : UserControl
 {
     private readonly UserManagementViewModel _viewModel;
@@ -38,6 +39,28 @@ public partial class UserManagementView : UserControl
         {
             ResetPasswordBox.Clear();
         }
+    }
+
+    /// <summary>Demande une confirmation avant la suppression définitive d'un compte.</summary>
+    private async void BtnDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SelectedUser is { } user)
+        {
+            var answer = MessageBox.Show(
+                Loc.Instance.Format("Users_DeleteConfirm", user.FullName, user.Username),
+                Loc.Instance["Users_DeleteTitle"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                return;
+            }
+        }
+
+        // Sans sélection, la commande affiche elle-même « Sélectionnez d'abord un utilisateur ».
+        await _viewModel.DeleteSelectedCommand.ExecuteAsync(null);
     }
 
     private void NewPasswordBox_PasswordChanged(object sender, RoutedEventArgs e) =>

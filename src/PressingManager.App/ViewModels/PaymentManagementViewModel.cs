@@ -100,7 +100,17 @@ public partial class PaymentManagementViewModel : ObservableObject
     private decimal _remainingBalance;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PaymentHistoryHint), nameof(HasPaymentHistoryHint))]
     private bool _isOrderLoaded;
+
+    /// <summary>Explique pourquoi la table « Historique » est vide (aucune commande chargée, ou aucun paiement).</summary>
+    public string PaymentHistoryHint => !IsOrderLoaded
+        ? Loc.Instance["Pay_History_LoadHint"]
+        : OrderPayments.Count == 0
+            ? Loc.Instance["Pay_History_Empty"]
+            : string.Empty;
+
+    public bool HasPaymentHistoryHint => PaymentHistoryHint.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
@@ -626,6 +636,9 @@ public partial class PaymentManagementViewModel : ObservableObject
         }
 
         SelectedPayment = OrderPayments.FirstOrDefault(p => p.Id == keepSelectionId);
+
+        OnPropertyChanged(nameof(PaymentHistoryHint));
+        OnPropertyChanged(nameof(HasPaymentHistoryHint));
     }
 
     private static List<PaymentMethodOption> BuildExpenseMethods() =>
@@ -638,6 +651,7 @@ public partial class PaymentManagementViewModel : ObservableObject
         ExpenseMethods = BuildExpenseMethods();
         OnPropertyChanged(nameof(ExpenseMethod));
         OnPropertyChanged(nameof(CashStatusLabel));
+        OnPropertyChanged(nameof(PaymentHistoryHint));
         OnPropertyChanged(nameof(LatestReceiptSummary));
         OnPropertyChanged(nameof(MobileMoneyModeLabel));
         RebuildPaymentRows(SelectedPayment?.Id);

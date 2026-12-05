@@ -147,6 +147,41 @@ public sealed class UserService : IUserService
             nameof(User), user.Id.ToString(), user.Username, cancellationToken: cancellationToken);
     }
 
+    public async Task DeleteAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        _session.Require(Permission.ManageUsers);
+
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        var user = await LoadAsync(db, userId, cancellationToken);
+
+        if (_session.CurrentUser?.Id == user.Id)
+        {
+            throw new BusinessRuleException("Vous ne pouvez pas supprimer votre propre compte.");
+        }
+
+        if (user.Role == UserRole.Administrator && user.IsActive)
+        {
+            await EnsureAnotherActiveAdministratorAsync(db, user.Id, cancellationToken);
+        }
+
+        // Un compte déjà utilisé reste dans la base : les paiements, la caisse, les stocks et le journal
+        // d'audit doivent toujours pouvoir dire qui a fait quoi. On le désactive au lieu de le supprimer.
+        if (await HasHistoryAsync(db, user.Id, cancellationToken))
+        {
+            throw new BusinessRuleException(
+                "Ce compte a un historique (connexions, paiements, commandes, stocks...) et ne peut pas être supprimé. "
+                + "Désactivez-le plutôt : il ne pourra plus se connecter, mais la traçabilité est conservée.");
+        }
+
+        var username = user.Username;
+        db.Users.Remove(user);
+        await db.SaveChangesAsync(cancellationToken);
+
+        await _audit.LogAsync(
+            AuditActions.UserDeleted, nameof(User), userId.ToString(), username,
+            cancellationToken: cancellationToken);
+    }
+
     public async Task ResetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken = default)
     {
         _session.Require(Permission.ManageUsers);
@@ -219,6 +254,18 @@ public sealed class UserService : IUserService
     private static async Task<User> LoadAsync(PressingDbContext db, int userId, CancellationToken cancellationToken) =>
         await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
         ?? throw new BusinessRuleException("Utilisateur introuvable.");
+
+    private static async Task<bool> HasHistoryAsync(
+        PressingDbContext db, int userId, CancellationToken cancellationToken) =>
+        await db.AuditLogs.AnyAsync(a => a.UserId == userId, cancellationToken)
+        || await db.Payments.AnyAsync(
+            p => p.ReceivedByUserId == userId || p.CancelledByUserId == userId, cancellationToken)
+        || await db.CashSessions.AnyAsync(
+            c => c.OpenedByUserId == userId || c.ClosedByUserId == userId, cancellationToken)
+        || await db.Expenses.AnyAsync(
+            e => e.CreatedByUserId == userId || e.CancelledByUserId == userId, cancellationToken)
+        || await db.OrderStatusHistory.AnyAsync(h => h.ChangedByUserId == userId, cancellationToken)
+        || await db.StockMovements.AnyAsync(m => m.UserId == userId, cancellationToken);
 
     private static async Task EnsureAnotherActiveAdministratorAsync(
         PressingDbContext db, int excludedUserId, CancellationToken cancellationToken)

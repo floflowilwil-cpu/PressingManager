@@ -65,6 +65,13 @@ public interface IUserService
 
     Task SetActiveAsync(int userId, bool isActive, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Supprime définitivement un compte. Refusé pour son propre compte, pour le dernier administrateur actif
+    /// et pour tout compte qui a un historique (connexions, paiements, caisse, dépenses, stocks...) :
+    /// dans ce cas il faut le désactiver pour conserver la traçabilité.
+    /// </summary>
+    Task DeleteAsync(int userId, CancellationToken cancellationToken = default);
+
     /// <summary>Reinitialisation par un administrateur (deverrouille aussi le compte).</summary>
     Task ResetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken = default);
 

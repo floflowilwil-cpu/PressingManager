@@ -6,6 +6,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- Palette claire/sombre (remplacee a chaud par ThemeService) -->
+                <ResourceDictionary Source="Resources/Themes/Light.xaml" />
                 <!-- Theme commun : barres de defilement, boutons, champs, tableaux, icones -->
                 <ResourceDictionary Source="Resources/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>

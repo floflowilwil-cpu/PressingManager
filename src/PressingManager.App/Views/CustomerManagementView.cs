@@ -31,7 +31,7 @@ public sealed class CustomerManagementView : UserControl
     private readonly DataGrid _customersGrid = CreateGrid();
     private readonly DataGrid _ordersGrid = CreateGrid();
 
-    private readonly TextBlock _formTitle = new() { FontSize = 17, FontWeight = FontWeights.SemiBold, Foreground = Solid("#12365D"), Margin = new Thickness(0, 0, 0, 2) };
+    private readonly TextBlock _formTitle = new() { FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 2) };
     private readonly TextBox _name = Input(150);
     private readonly TextBox _phone = Input(30);
     private readonly TextBox _email = Input(200);
@@ -49,6 +49,9 @@ public sealed class CustomerManagementView : UserControl
         _customers = customers;
         _orders = orders;
         _session = session;
+
+        _formTitle.SetResourceReference(TextBlock.ForegroundProperty, "ThemeText");
+        SetResourceReference(ForegroundProperty, "ThemeText");
 
         Content = BuildLayout();
         ClearForm();
@@ -313,8 +316,8 @@ public sealed class CustomerManagementView : UserControl
         };
 
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Solid("#0F2A4A") });
-        texts.Children.Add(new TextBlock { Text = subtitle, FontSize = 12, Foreground = Solid("#64748B") });
+        texts.Children.Add(Themed(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.Bold }, "ThemeTitle"));
+        texts.Children.Add(Themed(new TextBlock { Text = subtitle, FontSize = 12 }, "ThemeMuted"));
 
         var header = new StackPanel
         {
@@ -451,6 +454,13 @@ public sealed class CustomerManagementView : UserControl
     }
 
     // ---------- Petits utilitaires d'affichage ----------
+
+    /// <summary>Couleur de texte suivant le thème clair/sombre (clé de Resources/Themes).</summary>
+    private static TextBlock Themed(TextBlock text, string brushKey)
+    {
+        text.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
+        return text;
+    }
 
     private static SolidColorBrush Solid(string hex) =>
         (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;

@@ -26,6 +26,7 @@ public partial class App : Application
 
         // Charger la langue mémorisée avant l'affichage de la première fenêtre.
         Loc.Instance.LoadSaved();
+        ThemeService.Instance.LoadSaved();
 
         try
         {
@@ -88,6 +89,7 @@ public partial class App : Application
             services.AddTransient<StockView>();
             services.AddTransient<CustomerManagementView>();
             services.AddTransient<SettingsView>();
+            services.AddTransient<ForgotPasswordWindow>();
             services.AddTransient<MainWindow>();
             services.AddTransient<DashboardWindow>();
 

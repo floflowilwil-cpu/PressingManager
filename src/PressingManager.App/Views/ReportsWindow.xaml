@@ -4,4 +4,4 @@
         Title="Pressing Manager - Statistiques"
         Width="1180" Height="740" MinWidth="1000" MinHeight="650"
         WindowStartupLocation="CenterOwner"
-        Background="#F3F6FB" />
+        Background="{DynamicResource ThemePage}" />
