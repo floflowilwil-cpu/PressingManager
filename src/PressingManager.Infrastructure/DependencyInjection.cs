@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddSingleton<IReportService, ReportService>();
         services.AddSingleton<IReportExportService, ReportExportService>();
         services.AddSingleton<IDashboardService, DashboardService>();
+        services.AddSingleton<IBackupService, BackupService>();
 
         // Module clients et commandes (Personne 2)
         services.AddSingleton<ICustomerService, CustomerService>();

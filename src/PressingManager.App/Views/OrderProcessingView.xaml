@@ -108,7 +108,7 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                             <ComboBox ItemsSource="{Binding Filters}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding SelectedFilter}" Width="210" />
-                            <TextBox Width="190" Margin="10,0,0,0"
+                            <TextBox Width="250" Margin="10,0,0,0"
                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip="{loc:T Ord_SearchHint}" />
                         </StackPanel>
@@ -181,6 +181,9 @@
                                         Style="{StaticResource BtnPrimary}"
                                         Margin="0,8,0,0"
                                         Visibility="{Binding CanPayOrder, Converter={StaticResource BoolToVisibility}}" />
+
+                                <Button Content="{loc:T Ord_TicketBtn}" Style="{StaticResource BtnLight}"
+                                        Margin="0,8,0,0" Click="BtnTicket_Click" />
                             </StackPanel>
                         </Border>
 

@@ -140,6 +140,10 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
     /// <summary>Declenche la navigation vers l'onglet Paiements pour l'identifiant de commande demande.</summary>
     public event EventHandler<PayOrderRequest>? PayOrderRequested;
 
+    /// <summary>Détails complets de la commande sélectionnée (pour le ticket de dépôt), ou null.</summary>
+    public OrderDetailsDto? GetSelectedOrderDetails() =>
+        SelectedOrder is { } row && _orderDetailsById.TryGetValue(row.OrderId, out var details) ? details : null;
+
     public bool CanView => Session.HasPermission(Permission.ViewOrders);
 
     public bool IsAccessDenied => !CanView;
@@ -357,18 +361,7 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
 
         if (filter?.Key == "all")
         {
-            var nowUtc = DateTime.UtcNow;
-            _orders = allDetails
-                .Select(o => new ProcessingOrderDto(
-                    o.Id,
-                    o.OrderNumber,
-                    o.CustomerName,
-                    o.Status,
-                    o.CreatedAt,
-                    o.ExpectedDate,
-                    o.Items.Sum(i => i.Quantity),
-                    OrderStatusRules.IsOverdue(o.Status, o.ExpectedDate, nowUtc)))
-                .ToList();
+            _orders = allDetails.Select(ToProcessingDto).ToList();
         }
         else
         {
@@ -385,6 +378,17 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
         await LoadSelectedOrderDetailsAsync(SelectedOrder);
     }
 
+    private static ProcessingOrderDto ToProcessingDto(OrderDetailsDto o) =>
+        new(
+            o.Id,
+            o.OrderNumber,
+            o.CustomerName,
+            o.Status,
+            o.CreatedAt,
+            o.ExpectedDate,
+            o.Items.Sum(i => i.Quantity),
+            OrderStatusRules.IsOverdue(o.Status, o.ExpectedDate, DateTime.UtcNow));
+
     private void RebuildOrders(int? keepOrderId)
     {
         var search = (SearchText ?? string.Empty).Trim();
@@ -393,10 +397,16 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
         IEnumerable<ProcessingOrderDto> filtered = _orders;
         if (search.Length > 0)
         {
-            filtered = filtered.Where(o =>
-                o.OrderNumber.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || o.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || o.OrderId.ToString().Contains(normalizedIdSearch, StringComparison.OrdinalIgnoreCase));
+            // Une recherche porte sur TOUTES les commandes (livrées et annulées comprises),
+            // quel que soit le filtre choisi : numéro, #id, nom ou téléphone du client.
+            filtered = _orderDetailsById.Values
+                .Where(o =>
+                    o.OrderNumber.Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || o.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || o.Id.ToString().Contains(normalizedIdSearch, StringComparison.OrdinalIgnoreCase)
+                    || (o.CustomerPhone?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))
+                .OrderByDescending(o => o.CreatedAt)
+                .Select(ToProcessingDto);
         }
 
         Orders.Clear();

@@ -1,8 +1,11 @@
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using PressingManager.App.Localization;
 using PressingManager.App.ViewModels;
 using PressingManager.Core.Interfaces;
+using PressingManager.Infrastructure.Services;
 
 namespace PressingManager.App.Views;
 
@@ -50,6 +53,35 @@ public partial class OrderProcessingView : UserControl
     /// <summary>Recharge la file (appele a chaque ouverture de l'onglet ; sans effet sans le droit ViewOrders).</summary>
     public Task RefreshAsync() =>
         _viewModel.CanView ? _viewModel.LoadCommand.ExecuteAsync(null) : Task.CompletedTask;
+
+    /// <summary>Génère le ticket de dépôt (PDF + QR code) de la commande sélectionnée et l'ouvre pour impression.</summary>
+    private void BtnTicket_Click(object sender, RoutedEventArgs e)
+    {
+        var order = _viewModel.GetSelectedOrderDetails();
+        if (order is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "PressingManager");
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, $"Ticket-{order.OrderNumber}.pdf");
+
+            OrderTicketPdfBuilder.BuildTicketPdf(order, path, Loc.Instance.IsEnglish);
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                ex.Message,
+                Loc.Instance["Ord_TicketBtn"],
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
 
     private async void BtnNewOrder_Click(object sender, RoutedEventArgs e)
     {

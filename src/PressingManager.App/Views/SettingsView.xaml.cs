@@ -3,9 +3,11 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 using PressingManager.App.Localization;
 using PressingManager.App.Services;
 using PressingManager.Core.Common;
+using PressingManager.Core.Enums;
 using PressingManager.Core.Interfaces;
 
 namespace PressingManager.App.Views;
@@ -19,17 +21,20 @@ public partial class SettingsView : UserControl
     private readonly ICurrentUserContext _session;
     private readonly IUserService _users;
     private readonly IAuthService _auth;
+    private readonly IBackupService _backup;
 
     public SettingsView(
         ICurrentUserContext session,
         IUserService users,
-        IAuthService auth)
+        IAuthService auth,
+        IBackupService backup)
     {
         InitializeComponent();
 
         _session = session;
         _users = users;
         _auth = auth;
+        _backup = backup;
 
         Loc.Instance.LanguageChanged += (_, _) => Refresh();
         ThemeService.Instance.ThemeChanged += (_, _) => Refresh();
@@ -53,8 +58,76 @@ public partial class SettingsView : UserControl
         ChipFrench.IsChecked = !Loc.Instance.IsEnglish;
         ChipEnglish.IsChecked = Loc.Instance.IsEnglish;
 
+        // Sauvegarde : réservée aux administrateurs.
+        BackupCard.Visibility = _session.HasPermission(Permission.ManageUsers) ? Visibility.Visible : Visibility.Collapsed;
+        BtnRestore.Visibility = _backup.SupportsRestore ? Visibility.Visible : Visibility.Collapsed;
+        TxtBackupHint.Text = Loc.Instance[_backup.SupportsRestore ? "Settings_BackupHintLocal" : "Settings_BackupHintServer"];
+
         ChipThemeLight.IsChecked = !ThemeService.Instance.IsDark;
         ChipThemeDark.IsChecked = ThemeService.Instance.IsDark;
+    }
+
+    private async void BtnBackup_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = Loc.Instance["Settings_BackupPick"] };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var path = await _backup.CreateBackupAsync(dialog.FolderName);
+            ShowBackupResult(Loc.Instance.Format("Settings_BackupDone", path), isError: false);
+        }
+        catch (Exception ex) when (ex is BusinessRuleException or IOException or UnauthorizedAccessException
+                                       or System.Data.Common.DbException or InvalidOperationException)
+        {
+            ShowBackupResult(ex.Message, isError: true);
+        }
+    }
+
+    private void BtnRestore_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Loc.Instance["Settings_RestorePick"],
+            Filter = "SQLite (*.db)|*.db"
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            Window.GetWindow(this),
+            Loc.Instance["Settings_RestoreConfirm"],
+            Loc.Instance["Settings_RestoreBtn"],
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (confirm != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            _backup.ScheduleRestore(dialog.FileName);
+            ShowBackupResult(Loc.Instance["Settings_RestoreScheduled"], isError: false);
+        }
+        catch (Exception ex) when (ex is BusinessRuleException or IOException or UnauthorizedAccessException)
+        {
+            ShowBackupResult(ex.Message, isError: true);
+        }
+    }
+
+    private void ShowBackupResult(string text, bool isError)
+    {
+        TxtBackupResult.Text = text;
+        TxtBackupResult.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xC5, 0x30, 0x30) : Color.FromRgb(0x2F, 0x85, 0x5A));
+        TxtBackupResult.Visibility = Visibility.Visible;
     }
 
     private void ChipFrench_Click(object sender, RoutedEventArgs e) => Loc.Instance.SetLanguage(AppLanguage.Fr);

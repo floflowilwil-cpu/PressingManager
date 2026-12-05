@@ -18,6 +18,45 @@ namespace PressingManager.App;
 
 public partial class App : Application
 {
+    /// <summary>
+    /// Restauration demandée depuis Paramètres : remplace la base locale par la sauvegarde choisie
+    /// (l'ancienne est gardée en .avant-restauration), avant l'ouverture de la base.
+    /// </summary>
+    private static void ApplyPendingRestore(string localDbPath)
+    {
+        var pending = PressingManager.Infrastructure.Services.BackupService.PendingRestorePath;
+        if (!File.Exists(pending))
+        {
+            return;
+        }
+
+        try
+        {
+            if (File.Exists(localDbPath))
+            {
+                File.Copy(localDbPath, localDbPath + ".avant-restauration", overwrite: true);
+            }
+
+            foreach (var leftover in new[] { localDbPath + "-wal", localDbPath + "-shm" })
+            {
+                if (File.Exists(leftover))
+                {
+                    File.Delete(leftover);
+                }
+            }
+
+            File.Copy(pending, localDbPath, overwrite: true);
+            File.Delete(pending);
+        }
+        catch (IOException)
+        {
+            // Fichier verrouillé : la restauration sera retentée au prochain démarrage.
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
     private ServiceProvider? _serviceProvider;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -63,8 +102,10 @@ public partial class App : Application
 
                 Directory.CreateDirectory(appDataPath);
 
-                connectionString =
-                    $"Data Source={Path.Combine(appDataPath, "pressingmanager-local.db")}";
+                var localDbPath = Path.Combine(appDataPath, "pressingmanager-local.db");
+                ApplyPendingRestore(localDbPath);
+
+                connectionString = $"Data Source={localDbPath}";
             }
 
             var services = new ServiceCollection();
