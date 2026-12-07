@@ -44,6 +44,13 @@ public static class PaymentReceiptPdfBuilder
         return CreateDocument(receipt, isEnglish).GeneratePdf();
     }
 
+    public static byte[] BuildQrPng(PaymentReceiptDto receipt, bool isEnglish = false)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+
+        return OrderTicketPdfBuilder.BuildQrPng(PaymentReceiptGenerator.BuildQrPayload(receipt, isEnglish));
+    }
+
     private static IDocument CreateDocument(PaymentReceiptDto receipt, bool isEnglish)
     {
         var statusText = isEnglish
@@ -55,6 +62,7 @@ public static class PaymentReceiptPdfBuilder
         var dateFormat = isEnglish ? "MM/dd/yyyy HH:mm" : "dd/MM/yyyy HH:mm";
         var localDateText = receipt.PaidAt.ToLocalTime().ToString(dateFormat, culture);
         var methodLabel = PaymentReceiptGenerator.GetMethodLabel(receipt.Method, isEnglish);
+        var qrPng = BuildQrPng(receipt, isEnglish);
 
         return Document.Create(document =>
         {
@@ -134,8 +142,24 @@ public static class PaymentReceiptPdfBuilder
                         AmountRow(table, isEnglish ? "Remaining balance" : "Solde restant a payer", FormatAmount(receipt.RemainingBalance, isEnglish), true, statusColor);
                     });
 
-                    column.Item().PaddingTop(8).AlignCenter().Text(isEnglish ? $"Receipt No. {receipt.ReceiptNumber}" : $"Justificatif N° {receipt.ReceiptNumber}")
-                        .FontSize(9).FontColor(Colors.Grey.Darken1);
+                    column.Item().Background(SlateLight).Border(1).BorderColor(BorderGrey).Padding(8).Row(row =>
+                    {
+                        row.AutoItem().Background(Colors.White).Border(1).BorderColor(BorderGrey).Padding(4)
+                            .Width(68).Image(qrPng);
+
+                        row.RelativeItem().PaddingLeft(12).AlignMiddle().Column(col =>
+                        {
+                            col.Spacing(3);
+                            col.Item().Text(isEnglish ? "QR CODE — INVOICE REFERENCE" : "CODE QR — RÉFÉRENCE FACTURE")
+                                .FontSize(8.5f).Bold().FontColor(Navy);
+                            col.Item().Text($"{receipt.ReceiptNumber}  •  {receipt.OrderNumber}")
+                                .FontSize(9).SemiBold().FontColor(Turquoise);
+                            col.Item().Text(isEnglish
+                                    ? "Scan this QR code to verify the official reference of this invoice."
+                                    : "Scannez ce QR code pour vérifier les références officielles de cette facture.")
+                                .FontSize(8).FontColor("#64748B");
+                        });
+                    });
                 });
 
                 page.Footer().AlignCenter().Column(col =>

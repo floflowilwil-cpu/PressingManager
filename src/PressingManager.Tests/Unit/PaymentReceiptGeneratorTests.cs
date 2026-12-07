@@ -179,6 +179,63 @@ public class PaymentReceiptGeneratorTests
         Assert.Equal("%PDF", Encoding.ASCII.GetString(pdfBytes, 0, 4));
     }
 
+    [Fact]
+    public void BuildQrPayload_IncludesInvoiceReferenceDetails_InFrenchAndEnglish()
+    {
+        var paymentWithRef = CreateSamplePayment(32, PaymentMethod.MtnMobileMoney, 3500m, "MTN-2026-991");
+        var receiptWithRef = PaymentReceiptGenerator.BuildReceipt(
+            paymentWithRef, "CMD-20261124-0020", "Jean Dupont", 5000m, 3500m, "Paul Caissier");
+
+        var frPayload = PaymentReceiptGenerator.BuildQrPayload(receiptWithRef, isEnglish: false);
+        Assert.Contains("PRESSING MANAGER", frPayload);
+        Assert.Contains("Facture: REC-20261124-0032", frPayload);
+        Assert.Contains("Commande: CMD-20261124-0020", frPayload);
+        Assert.Contains("Client: Jean Dupont", frPayload);
+        Assert.Contains("Montant paye: 3 500 FCFA / 5 000 FCFA", frPayload);
+        Assert.Contains("Reste: 1 500 FCFA (PAIEMENT PARTIEL)", frPayload);
+        Assert.Contains("Mode: MTN Mobile Money", frPayload);
+        Assert.Contains("Ref: MTN-2026-991", frPayload);
+
+        var enPayload = PaymentReceiptGenerator.BuildQrPayload(receiptWithRef, isEnglish: true);
+        Assert.Contains("Receipt: REC-20261124-0032", enPayload);
+        Assert.Contains("Order: CMD-20261124-0020", enPayload);
+        Assert.Contains("Customer: Jean Dupont", enPayload);
+        Assert.Contains("Balance: 1 500 FCFA (PARTIAL PAYMENT)", enPayload);
+        Assert.Contains("Method: MTN Mobile Money", enPayload);
+        Assert.Contains("Ref: MTN-2026-991", enPayload);
+
+        var cashPayment = CreateSamplePayment(33, PaymentMethod.Cash, 5000m, reference: null);
+        var cashReceipt = PaymentReceiptGenerator.BuildReceipt(
+            cashPayment, "CMD-20261124-0021", "Awa", 5000m, 5000m, "Paul Caissier");
+
+        var cashPayload = PaymentReceiptGenerator.BuildQrPayload(cashReceipt, isEnglish: false);
+        Assert.Contains("Facture: REC-20261124-0033", cashPayload);
+        Assert.Contains("Reste: 0 FCFA (SOLDE)", cashPayload);
+        Assert.DoesNotContain("Ref:", cashPayload);
+    }
+
+    [Fact]
+    public void BuildQrPng_And_BuildReceiptPdfBytes_GenerateValidQrAndSinglePagePdf()
+    {
+        var payment = CreateSamplePayment(34, PaymentMethod.OrangeMoney, 7500m, "OM-2026-778899");
+        var receipt = PaymentReceiptGenerator.BuildReceipt(
+            payment, "CMD-20261124-0022", "Marie Claire", 7500m, 7500m, "Paul Caissier");
+
+        var pngBytes = PaymentReceiptPdfBuilder.BuildQrPng(receipt, isEnglish: false);
+        Assert.True(pngBytes.Length > 100);
+        Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, pngBytes[..4]);
+
+        var frPdf = PaymentReceiptPdfBuilder.BuildReceiptPdfBytes(receipt, isEnglish: false);
+        var enPdf = PaymentReceiptPdfBuilder.BuildReceiptPdfBytes(receipt, isEnglish: true);
+
+        Assert.Equal("%PDF", Encoding.ASCII.GetString(frPdf, 0, 4));
+        Assert.Equal("%PDF", Encoding.ASCII.GetString(enPdf, 0, 4));
+        Assert.True(frPdf.Length > 2000);
+        Assert.True(enPdf.Length > 2000);
+        Assert.Contains("/Count 1", Encoding.ASCII.GetString(frPdf));
+        Assert.Contains("/Count 1", Encoding.ASCII.GetString(enPdf));
+    }
+
     private static PaymentDto CreateSamplePayment(int id, PaymentMethod method, decimal amount, string? reference) =>
         new(
             Id: id,

@@ -86,6 +86,51 @@ public static class PaymentReceiptGenerator
             CashierName: safeCashierName);
     }
 
+    /// <summary>Construit le contenu texte embarque dans le QR code de reference de la facture.</summary>
+    public static string BuildQrPayload(PaymentReceiptDto receipt, bool isEnglish = false)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+
+        var culture = isEnglish ? EnglishCulture : FrenchCulture;
+        var dateFormat = isEnglish ? "MM/dd/yyyy HH:mm" : "dd/MM/yyyy HH:mm";
+        var paidAtText = receipt.PaidAt.ToLocalTime().ToString(dateFormat, culture);
+        var methodLabel = GetMethodLabel(receipt.Method, isEnglish);
+        var statusText = isEnglish
+            ? (receipt.IsFullyPaid ? "PAID IN FULL" : "PARTIAL PAYMENT")
+            : (receipt.IsFullyPaid ? "SOLDE" : "PAIEMENT PARTIEL");
+
+        var sb = new StringBuilder();
+        sb.AppendLine("PRESSING MANAGER");
+        if (isEnglish)
+        {
+            sb.AppendLine($"Receipt: {receipt.ReceiptNumber}");
+            sb.AppendLine($"Order: {receipt.OrderNumber}");
+            sb.AppendLine($"Customer: {receipt.CustomerName}");
+            sb.AppendLine($"Paid: {MoneyFormatter.FormatFcfa(receipt.AmountPaid)} / {MoneyFormatter.FormatFcfa(receipt.OrderTotal)}");
+            sb.AppendLine($"Balance: {MoneyFormatter.FormatFcfa(receipt.RemainingBalance)} ({statusText})");
+            sb.AppendLine($"Method: {methodLabel}");
+            sb.Append($"Date: {paidAtText}");
+        }
+        else
+        {
+            sb.AppendLine($"Facture: {receipt.ReceiptNumber}");
+            sb.AppendLine($"Commande: {receipt.OrderNumber}");
+            sb.AppendLine($"Client: {receipt.CustomerName}");
+            sb.AppendLine($"Montant paye: {MoneyFormatter.FormatFcfa(receipt.AmountPaid)} / {MoneyFormatter.FormatFcfa(receipt.OrderTotal)}");
+            sb.AppendLine($"Reste: {MoneyFormatter.FormatFcfa(receipt.RemainingBalance)} ({statusText})");
+            sb.AppendLine($"Mode: {methodLabel}");
+            sb.Append($"Date: {paidAtText}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(receipt.Reference))
+        {
+            sb.AppendLine();
+            sb.Append($"Ref: {receipt.Reference.Trim()}");
+        }
+
+        return sb.ToString();
+    }
+
     /// <summary>Genere un recu texte propre pour archivage ou impression ticket.</summary>
     public static string FormatTextReceipt(PaymentReceiptDto receipt, bool isEnglish = false)
     {
