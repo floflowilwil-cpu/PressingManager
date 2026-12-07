@@ -542,9 +542,25 @@ public partial class ReportsViewModel : ObservableObject
             IsError = true;
             Message = Loc.Instance.Format("Stats_FileError", ex.Message);
         }
+        catch (Exception ex)
+        {
+            IsError = true;
+            Message = Loc.Instance.Format("Common_Unexpected", GetDeepestMessage(ex));
+        }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private static string GetDeepestMessage(Exception ex)
+    {
+        var current = ex;
+        while (current.InnerException is { Message: { Length: > 0 } } inner)
+        {
+            current = inner;
+        }
+
+        return current.Message;
     }
 }
