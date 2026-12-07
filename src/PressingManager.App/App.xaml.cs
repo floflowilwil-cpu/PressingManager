@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,6 +63,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
 
         // Charger la langue mémorisée avant l'affichage de la première fenêtre.
         Loc.Instance.LoadSaved();
@@ -87,87 +89,41 @@ public partial class App : Application
                     "CHANGE_ME",
                     StringComparison.Ordinal);
 
-            string connectionString;
-
             if (hasPostgresConnection)
             {
-                connectionString = configuredConnection!;
+                try
+                {
+                    _serviceProvider = BuildAndInitializeServices(
+                        configuration,
+                        configuredConnection!,
+                        isPostgres: true);
+                }
+                catch (Exception pgEx)
+                {
+                    var choice = MessageBox.Show(
+                        $"Impossible de joindre la base PostgreSQL distante ({GetDeepestMessage(pgEx)}).\n\nVoulez-vous démarrer en mode hors ligne sur la base locale SQLite ?",
+                        "Connexion PostgreSQL indisponible",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+
+                    if (choice != MessageBoxResult.Yes)
+                    {
+                        Shutdown();
+                        return;
+                    }
+
+                    _serviceProvider = BuildAndInitializeServices(
+                        configuration,
+                        BuildLocalSqliteConnectionString(),
+                        isPostgres: false);
+                }
             }
             else
             {
-                string appDataPath = Path.Combine(
-                    Environment.GetFolderPath(
-                        Environment.SpecialFolder.LocalApplicationData),
-                    "PressingManager");
-
-                Directory.CreateDirectory(appDataPath);
-
-                var localDbPath = Path.Combine(appDataPath, "pressingmanager-local.db");
-                ApplyPendingRestore(localDbPath);
-
-                connectionString = $"Data Source={localDbPath}";
-            }
-
-            var services = new ServiceCollection();
-
-            services.AddPressingInfrastructure(connectionString);
-
-            // Service de langue partagé dans toute l'application.
-            services.AddSingleton<LanguageService>();
-
-            services.AddTransient<LoginViewModel>();
-            services.AddTransient<PaymentManagementViewModel>();
-            services.AddTransient<PaymentManagementView>();
-            services.AddTransient<ReportsViewModel>();
-            services.AddTransient<ReportsView>();
-            services.AddTransient<UserManagementViewModel>();
-            services.AddTransient<UserManagementView>();
-            services.AddTransient<AuditLogView>();
-            services.AddTransient<OrderProcessingViewModel>();
-            services.AddTransient<OrderProcessingView>();
-            services.AddTransient<ServiceCatalogViewModel>();
-            services.AddTransient<ServiceCatalogView>();
-            services.AddTransient<StockViewModel>();
-            services.AddTransient<StockView>();
-            services.AddTransient<CustomerManagementView>();
-            services.AddTransient<SettingsView>();
-            services.AddTransient<ForgotPasswordWindow>();
-            services.AddTransient<MainWindow>();
-            services.AddTransient<DashboardWindow>();
-
-            _serviceProvider = services.BuildServiceProvider();
-
-            using (var db = _serviceProvider
-                .GetRequiredService<IDbContextFactory<PressingDbContext>>()
-                .CreateDbContext())
-            {
-                if (hasPostgresConnection)
-                {
-                    db.Database.Migrate();
-                }
-                else
-                {
-                    db.Database.EnsureCreated();
-                }
-
-                EnsureCustomerEmailColumn(db, hasPostgresConnection);
-
-                // Création des comptes de départ.
-                bool seedUsers =
-                    !bool.TryParse(configuration["SeedDemoUsers"], out var flag)
-                    || flag;
-
-                if (seedUsers)
-                {
-                    UserSeed.Seed(
-                        db,
-                        _serviceProvider.GetRequiredService<IPasswordHasher>());
-                }
-
-#if DEBUG
-                // Données de démonstration pour les traitements et les stocks.
-                ProcessingSeed.Seed(db);
-#endif
+                _serviceProvider = BuildAndInitializeServices(
+                    configuration,
+                    BuildLocalSqliteConnectionString(),
+                    isPostgres: false);
             }
 
             var mainWindow =
@@ -178,13 +134,127 @@ public partial class App : Application
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Impossible de démarrer Pressing Manager :\n{ex.Message}",
+                $"Impossible de démarrer Pressing Manager :\n{GetDeepestMessage(ex)}",
                 "Erreur de démarrage",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 
             Shutdown();
         }
+    }
+
+    private static void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        MessageBox.Show(
+            $"Une erreur inattendue est survenue :\n{GetDeepestMessage(e.Exception)}",
+            "Pressing Manager",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
+
+        e.Handled = true;
+    }
+
+    private static string BuildLocalSqliteConnectionString()
+    {
+        string appDataPath = Path.Combine(
+            Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData),
+            "PressingManager");
+
+        Directory.CreateDirectory(appDataPath);
+
+        var localDbPath = Path.Combine(appDataPath, "pressingmanager-local.db");
+        ApplyPendingRestore(localDbPath);
+
+        return $"Data Source={localDbPath}";
+    }
+
+    private static ServiceProvider BuildAndInitializeServices(
+        IConfiguration configuration,
+        string connectionString,
+        bool isPostgres)
+    {
+        var services = new ServiceCollection();
+
+        services.AddPressingInfrastructure(connectionString);
+
+        // Service de langue partagé dans toute l'application.
+        services.AddSingleton<LanguageService>();
+
+        services.AddTransient<LoginViewModel>();
+        services.AddTransient<PaymentManagementViewModel>();
+        services.AddTransient<PaymentManagementView>();
+        services.AddTransient<ReportsViewModel>();
+        services.AddTransient<ReportsView>();
+        services.AddTransient<UserManagementViewModel>();
+        services.AddTransient<UserManagementView>();
+        services.AddTransient<AuditLogView>();
+        services.AddTransient<OrderProcessingViewModel>();
+        services.AddTransient<OrderProcessingView>();
+        services.AddTransient<ServiceCatalogViewModel>();
+        services.AddTransient<ServiceCatalogView>();
+        services.AddTransient<StockViewModel>();
+        services.AddTransient<StockView>();
+        services.AddTransient<CustomerManagementView>();
+        services.AddTransient<SettingsView>();
+        services.AddTransient<ForgotPasswordWindow>();
+        services.AddTransient<MainWindow>();
+        services.AddTransient<DashboardWindow>();
+
+        var provider = services.BuildServiceProvider();
+
+        try
+        {
+            using var db = provider
+                .GetRequiredService<IDbContextFactory<PressingDbContext>>()
+                .CreateDbContext();
+
+            if (isPostgres)
+            {
+                db.Database.Migrate();
+            }
+            else
+            {
+                db.Database.EnsureCreated();
+            }
+
+            EnsureCustomerEmailColumn(db, isPostgres);
+
+            // Création des comptes de départ.
+            bool seedUsers =
+                !bool.TryParse(configuration["SeedDemoUsers"], out var flag)
+                || flag;
+
+            if (seedUsers)
+            {
+                UserSeed.Seed(
+                    db,
+                    provider.GetRequiredService<IPasswordHasher>());
+            }
+
+#if DEBUG
+            // Données de démonstration pour les traitements et les stocks.
+            ProcessingSeed.Seed(db);
+#endif
+
+            return provider;
+        }
+        catch
+        {
+            provider.Dispose();
+            throw;
+        }
+    }
+
+    private static string GetDeepestMessage(Exception ex)
+    {
+        var current = ex;
+        while (current.InnerException is { Message: { Length: > 0 } } inner)
+        {
+            current = inner;
+        }
+
+        return current.Message;
     }
 
     protected override void OnExit(ExitEventArgs e)
