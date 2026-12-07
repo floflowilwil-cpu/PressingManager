@@ -177,6 +177,8 @@ public sealed class CustomerEmailAndNotificationsTests : IDisposable
         var receiptEml = await File.ReadAllTextAsync(receiptDelivery.LocalFilePath);
         Assert.Contains("REC-20261125-0042.pdf", receiptEml);
         Assert.Contains("application/pdf", receiptEml);
+        Assert.Contains("image/png", receiptEml);
+        Assert.Contains("receipt-qr", receiptEml);
 
         var statusDelivery = await emailService.SendOrderStatusChangedAsync(
             "john.client@pressing.cm",
@@ -240,9 +242,14 @@ public sealed class CustomerEmailAndNotificationsTests : IDisposable
 
         var pdfBytes = PaymentReceiptPdfBuilder.BuildReceiptPdfBytes(receipt, isEnglish: false);
         var receiptResult = await eveningService.SendPaymentReceiptAsync("marie@pressing.cm", receipt, pdfBytes, isEnglish: false);
-        var eveningReceiptHtml = DecodeHtmlBodyFromEml(await File.ReadAllTextAsync(receiptResult.LocalFilePath!));
+        var eveningReceiptEml = await File.ReadAllTextAsync(receiptResult.LocalFilePath!);
+        var eveningReceiptHtml = DecodeHtmlBodyFromEml(eveningReceiptEml);
 
         Assert.Contains("Bonsoir Marie,", eveningReceiptHtml);
+        Assert.Contains("cid:receipt-qr", eveningReceiptHtml);
+        Assert.Contains("image/png", eveningReceiptEml);
+        Assert.Contains("receipt-qr", eveningReceiptEml);
+        Assert.Contains("application/pdf", eveningReceiptEml);
 
         var statusResult = await eveningService.SendOrderStatusChangedAsync(
             "marie@pressing.cm",
