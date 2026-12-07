@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using PressingManager.App.Localization;
 using PressingManager.Core.Common;
@@ -88,8 +90,11 @@ public partial class PaymentReceiptWindow : Window
 
     private sealed class ReceiptViewModel : INotifyPropertyChanged
     {
+        private readonly PaymentReceiptDto _receipt;
+
         public ReceiptViewModel(PaymentReceiptDto receipt)
         {
+            _receipt = receipt;
             ReceiptNumber = receipt.ReceiptNumber;
             PaidAtLocal = receipt.PaidAt.ToLocalTime();
             CustomerName = receipt.CustomerName;
@@ -102,6 +107,7 @@ public partial class PaymentReceiptWindow : Window
             TotalPaidOnOrder = receipt.TotalPaidOnOrder;
             RemainingBalance = receipt.RemainingBalance;
             IsFullyPaid = receipt.IsFullyPaid;
+            QrCodeImage = BuildQrImage(receipt, Loc.Instance.IsEnglish);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -119,6 +125,7 @@ public partial class PaymentReceiptWindow : Window
         public decimal TotalPaidOnOrder { get; }
         public decimal RemainingBalance { get; }
         public bool IsFullyPaid { get; }
+        public ImageSource QrCodeImage { get; private set; }
 
         public string MethodLabel => Loc.Instance.PaymentMethod(Method);
 
@@ -130,9 +137,24 @@ public partial class PaymentReceiptWindow : Window
 
         public void RefreshTranslations()
         {
+            QrCodeImage = BuildQrImage(_receipt, Loc.Instance.IsEnglish);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QrCodeImage)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MethodLabel)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusBadgeText)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RecordedOnText)));
+        }
+
+        private static ImageSource BuildQrImage(PaymentReceiptDto receipt, bool isEnglish)
+        {
+            var pngBytes = PaymentReceiptPdfBuilder.BuildQrPng(receipt, isEnglish);
+            using var stream = new MemoryStream(pngBytes);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            return bitmap;
         }
     }
 }

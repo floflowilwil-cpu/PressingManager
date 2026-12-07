@@ -374,6 +374,8 @@ internal static class Strings
         ["Receipt_TxtSuccessMsg"] = "Le reçu a été exporté avec succès.",
         ["Receipt_TxtSuccessTitle"] = "Export réussi",
         ["Receipt_PrintJobName"] = "Reçu {0}",
+        ["Receipt_QrTitle"] = "CODE QR — RÉFÉRENCE FACTURE",
+        ["Receipt_QrHint"] = "Scannez ce code pour vérifier les références de la facture.",
 
         // Module traitement, services, tarifs et stocks (Personne 3)
         ["Nav_Processing"] = "Traitement",
@@ -959,6 +961,8 @@ internal static class Strings
         ["Receipt_TxtSuccessMsg"] = "The receipt was exported successfully.",
         ["Receipt_TxtSuccessTitle"] = "Export successful",
         ["Receipt_PrintJobName"] = "Receipt {0}",
+        ["Receipt_QrTitle"] = "QR CODE — INVOICE REFERENCE",
+        ["Receipt_QrHint"] = "Scan this code to verify the invoice reference.",
 
         // Processing, services, prices and stock module (Person 3)
         ["Nav_Processing"] = "Processing",
