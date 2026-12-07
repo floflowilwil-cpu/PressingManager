@@ -112,13 +112,41 @@ public sealed class SmtpEmailNotificationService : IEmailNotificationService
                <tr><td style="padding:6px 0;color:#64748B;">Reste à payer</td><td style="padding:6px 0;font-weight:bold;text-align:right;">{Encode(balanceText)}</td></tr>
                """;
 
+        var qrTitle = isEnglish ? "QR CODE — INVOICE REFERENCE" : "CODE QR — RÉFÉRENCE FACTURE";
+        var qrHint = isEnglish
+            ? "Scan this QR code to verify the official reference of this invoice."
+            : "Scannez ce QR code pour vérifier les références officielles de cette facture.";
+        var qrHtml =
+            $"""
+             <div style="margin-top:16px;padding:14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;text-align:center;">
+               <div style="font-size:11px;font-weight:bold;color:#0F2A4A;letter-spacing:0.5px;margin-bottom:8px;">{Encode(qrTitle)}</div>
+               <div style="display:inline-block;background:#FFFFFF;padding:8px;border:1px solid #E2E8F0;border-radius:8px;">
+                 <img src="cid:receipt-qr" alt="{Encode(qrTitle)}" width="128" height="128" style="display:block;width:128px;height:128px;" />
+               </div>
+               <div style="margin-top:8px;font-size:12px;font-weight:bold;color:#0F8F91;">{Encode(receipt.ReceiptNumber)} &bull; {Encode(receipt.OrderNumber)}</div>
+               <div style="margin-top:4px;font-size:11px;color:#64748B;">{Encode(qrHint)}</div>
+             </div>
+             """;
+
         var htmlBody = WrapHtmlEmail(
             bodyTitle,
             greeting,
-            $"<p>{intro}</p><table style=\"width:100%;border-collapse:collapse;background:#F8FAFC;border-radius:8px;padding:12px;\">{rows}</table>",
+            $"<p>{intro}</p><table style=\"width:100%;border-collapse:collapse;background:#F8FAFC;border-radius:8px;padding:12px;\">{rows}</table>{qrHtml}",
             isEnglish ? "Thank you for your trust!" : "Merci pour votre confiance !");
 
-        using var message = CreateBaseMessage(settings, normalizedRecipient, subject, htmlBody);
+        var qrPngBytes = PaymentReceiptPdfBuilder.BuildQrPng(receipt, isEnglish);
+        using var message = CreateBaseMessage(settings, normalizedRecipient, subject, string.Empty);
+        using var htmlView = AlternateView.CreateAlternateViewFromString(htmlBody, Encoding.UTF8, MediaTypeNames.Text.Html);
+        htmlView.TransferEncoding = TransferEncoding.Base64;
+        using var qrStream = new MemoryStream(qrPngBytes, writable: false);
+        using var qrResource = new LinkedResource(qrStream, "image/png")
+        {
+            ContentId = "receipt-qr",
+            TransferEncoding = TransferEncoding.Base64
+        };
+        htmlView.LinkedResources.Add(qrResource);
+        message.AlternateViews.Add(htmlView);
+
         using var pdfStream = new MemoryStream(pdfBytes, writable: false);
         using var attachment = new Attachment(pdfStream, $"{receipt.ReceiptNumber}.pdf", MediaTypeNames.Application.Pdf);
         message.Attachments.Add(attachment);
