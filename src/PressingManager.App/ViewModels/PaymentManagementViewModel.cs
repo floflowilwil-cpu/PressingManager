@@ -407,6 +407,11 @@ public partial class PaymentManagementViewModel : ObservableObject
             throw new InvalidOperationException(Loc.Instance["Pay_Err_PhoneRequired"]);
         }
 
+        if (InputRules.ValidatePhone(phone, "Le numéro de téléphone") is { } phoneError)
+        {
+            throw new InvalidOperationException(phoneError);
+        }
+
         _mobileMoney?.NormalizeCameroonPhone(phone);
 
         var request = new MobileMoneyChargeRequest(

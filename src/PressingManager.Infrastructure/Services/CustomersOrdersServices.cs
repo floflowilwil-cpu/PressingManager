@@ -312,24 +312,14 @@ public sealed class CustomerService : ICustomerService
         var name = (fullName ?? string.Empty).Trim();
         var number = (phone ?? string.Empty).Trim();
 
-        if (name.Length == 0)
+        if (InputRules.ValidatePersonName(name, "Le nom du client") is { } nameError)
         {
-            throw new BusinessRuleException("Le nom du client est obligatoire.");
+            throw new BusinessRuleException(nameError);
         }
 
-        if (name.Length > 150)
+        if (InputRules.ValidatePhone(number, "Le téléphone du client") is { } phoneError)
         {
-            throw new BusinessRuleException("Le nom du client est trop long (150 caractères maximum).");
-        }
-
-        if (number.Length == 0)
-        {
-            throw new BusinessRuleException("Le téléphone du client est obligatoire.");
-        }
-
-        if (number.Length > 30)
-        {
-            throw new BusinessRuleException("Le téléphone est trop long (30 caractères maximum).");
+            throw new BusinessRuleException(phoneError);
         }
 
         return (name, number);
@@ -915,6 +905,11 @@ public sealed class OrderService : IOrderService
             if (itemType.Length > 100)
             {
                 throw new BusinessRuleException("Le type d'article est trop long (100 caractères maximum).");
+            }
+
+            if (!InputRules.ContainsLetter(itemType))
+            {
+                throw new BusinessRuleException("Le type d'article doit contenir au moins une lettre.");
             }
 
             if (line.Quantity < 1)

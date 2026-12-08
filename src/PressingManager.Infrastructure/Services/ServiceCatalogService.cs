@@ -77,7 +77,7 @@ public sealed class ServiceCatalogService : IServiceCatalogService
         ArgumentNullException.ThrowIfNull(request);
         _session.Require(Permission.ManageServices);
 
-        var name = InputValidation.RequireText(request.Name, "Le nom du service", NameMaxLength);
+        var name = InputValidation.RequireLabel(request.Name, "Le nom du service", NameMaxLength);
         var description = InputValidation.OptionalText(request.Description, "La description", DescriptionMaxLength);
 
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
@@ -103,7 +103,7 @@ public sealed class ServiceCatalogService : IServiceCatalogService
         ArgumentNullException.ThrowIfNull(request);
         _session.Require(Permission.ManageServices);
 
-        var name = InputValidation.RequireText(request.Name, "Le nom du service", NameMaxLength);
+        var name = InputValidation.RequireLabel(request.Name, "Le nom du service", NameMaxLength);
         var description = InputValidation.OptionalText(request.Description, "La description", DescriptionMaxLength);
 
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);

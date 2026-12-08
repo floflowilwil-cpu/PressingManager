@@ -53,14 +53,7 @@ public static class UserRules
     {
         var name = fullName?.Trim();
 
-        if (string.IsNullOrEmpty(name))
-        {
-            return "Le nom complet est obligatoire.";
-        }
-
-        return name.Length > MaxFullNameLength
-            ? $"Le nom complet ne doit pas dépasser {MaxFullNameLength} caractères."
-            : null;
+        return InputRules.ValidatePersonName(name, "Le nom complet", MaxFullNameLength);
     }
 
     /// <summary>Valide les trois champs d'un nouveau compte ; retourne la premiere erreur ou null.</summary>

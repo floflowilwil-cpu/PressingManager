@@ -10,7 +10,8 @@ namespace PressingManager.Infrastructure.Services;
 
 /// <summary>
 /// Ticket de dépôt remis au client : numéro de commande, articles, date de retrait et QR code
-/// (le QR contient le numéro de commande : à saisir ou scanner dans la recherche de l'onglet Commandes).
+/// (le QR contient l'application, le client, les articles, le total et les dates ; le numéro de commande
+/// qu'il contient est reconnu par la recherche de l'onglet Commandes).
 /// Format ticket 80 mm, QuestPDF (licence Community).
 /// </summary>
 public static class OrderTicketPdfBuilder
@@ -46,7 +47,7 @@ public static class OrderTicketPdfBuilder
         var culture = isEnglish ? English : French;
         var created = order.CreatedAt.ToLocalTime().ToString(isEnglish ? "MM/dd/yyyy HH:mm" : "dd/MM/yyyy HH:mm", culture);
         var expected = order.ExpectedDate?.ToString(isEnglish ? "MM/dd/yyyy" : "dd/MM/yyyy", culture) ?? "—";
-        var qr = BuildQrPng(order.OrderNumber);
+        var qr = BuildQrPng(OrderTicketQr.BuildPayload(order, isEnglish));
 
         string T(string fr, string en) => isEnglish ? en : fr;
 

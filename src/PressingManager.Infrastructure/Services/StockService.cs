@@ -84,7 +84,7 @@ public sealed class StockService : IStockService
         ArgumentNullException.ThrowIfNull(request);
         _session.Require(Permission.ManageStock);
 
-        var name = InputValidation.RequireText(request.Name, "Le nom du produit", NameMaxLength);
+        var name = InputValidation.RequireLabel(request.Name, "Le nom du produit", NameMaxLength);
         var unit = InputValidation.RequireText(request.Unit, "L'unité", UnitMaxLength);
         EnsureThresholdIsValid(request.AlertThreshold);
 
@@ -112,7 +112,7 @@ public sealed class StockService : IStockService
         ArgumentNullException.ThrowIfNull(request);
         _session.Require(Permission.ManageStock);
 
-        var name = InputValidation.RequireText(request.Name, "Le nom du produit", NameMaxLength);
+        var name = InputValidation.RequireLabel(request.Name, "Le nom du produit", NameMaxLength);
         var unit = InputValidation.RequireText(request.Unit, "L'unité", UnitMaxLength);
         EnsureThresholdIsValid(request.AlertThreshold);
 

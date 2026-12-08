@@ -422,7 +422,7 @@ public partial class OrderProcessingViewModel : ModuleViewModelBase
 
     private void RebuildOrders(int? keepOrderId)
     {
-        var search = (SearchText ?? string.Empty).Trim();
+        var search = OrderTicketQr.NormalizeSearch(SearchText);
         var normalizedIdSearch = search.TrimStart('#');
 
         IEnumerable<ProcessingOrderDto> filtered = _orders;

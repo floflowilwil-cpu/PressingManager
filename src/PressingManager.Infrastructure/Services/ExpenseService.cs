@@ -62,6 +62,11 @@ public sealed class ExpenseService : IExpenseService
             throw new InvalidOperationException("La categorie de la depense est obligatoire.");
         }
 
+        if (!InputRules.ContainsLetter(request.Category))
+        {
+            throw new InvalidOperationException("La categorie de la depense doit contenir au moins une lettre.");
+        }
+
         if (request.Amount <= 0m)
         {
             throw new InvalidOperationException("Le montant de la depense doit etre strictement positif.");
