@@ -5,7 +5,7 @@ using PressingManager.Core.Common;
 
 namespace PressingManager.App.Behaviors;
 
-public enum InputMode
+public enum FieldInputMode
 {
     None,
 
@@ -30,11 +30,11 @@ public enum InputMode
 public static class InputFilter
 {
     public static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached(
-        "Mode", typeof(InputMode), typeof(InputFilter), new PropertyMetadata(InputMode.None, OnModeChanged));
+        "Mode", typeof(FieldInputMode), typeof(InputFilter), new PropertyMetadata(FieldInputMode.None, OnModeChanged));
 
-    public static InputMode GetMode(DependencyObject element) => (InputMode)element.GetValue(ModeProperty);
+    public static FieldInputMode GetMode(DependencyObject element) => (FieldInputMode)element.GetValue(ModeProperty);
 
-    public static void SetMode(DependencyObject element, InputMode value) => element.SetValue(ModeProperty, value);
+    public static void SetMode(DependencyObject element, FieldInputMode value) => element.SetValue(ModeProperty, value);
 
     private static void OnModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -46,7 +46,7 @@ public static class InputFilter
         box.PreviewTextInput -= OnPreviewTextInput;
         DataObject.RemovePastingHandler(box, OnPaste);
 
-        if ((InputMode)e.NewValue != InputMode.None)
+        if ((FieldInputMode)e.NewValue != FieldInputMode.None)
         {
             box.PreviewTextInput += OnPreviewTextInput;
             DataObject.AddPastingHandler(box, OnPaste);
@@ -85,22 +85,22 @@ public static class InputFilter
     }
 
     /// <summary>Vrai si le nouveau texte du champ reste valide pour le mode. Public pour les tests.</summary>
-    public static bool IsAllowed(InputMode mode, string resultingText, string inserted)
+    public static bool IsAllowed(FieldInputMode mode, string resultingText, string inserted)
     {
         switch (mode)
         {
-            case InputMode.PersonName:
+            case FieldInputMode.PersonName:
                 return inserted.All(InputRules.IsPersonNameChar);
 
-            case InputMode.Phone:
+            case FieldInputMode.Phone:
                 return inserted.All(InputRules.IsPhoneChar)
                     && (resultingText.IndexOf('+') is -1 or 0)
                     && resultingText.Count(c => c == '+') <= 1;
 
-            case InputMode.Integer:
+            case FieldInputMode.Integer:
                 return inserted.All(char.IsAsciiDigit);
 
-            case InputMode.Decimal:
+            case FieldInputMode.Decimal:
                 return inserted.All(c => char.IsAsciiDigit(c) || c is ',' or '.' or ' ' or ' ')
                     && resultingText.Count(c => c is ',' or '.') <= 1;
 

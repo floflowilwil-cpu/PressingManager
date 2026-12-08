@@ -54,8 +54,8 @@ public sealed class CustomerManagementView : UserControl
         _formTitle.SetResourceReference(TextBlock.ForegroundProperty, "ThemeText");
         SetResourceReference(ForegroundProperty, "ThemeText");
 
-        InputFilter.SetMode(_name, InputMode.PersonName);
-        InputFilter.SetMode(_phone, InputMode.Phone);
+        InputFilter.SetMode(_name, FieldInputMode.PersonName);
+        InputFilter.SetMode(_phone, FieldInputMode.Phone);
         Content = BuildLayout();
         ClearForm();
 
