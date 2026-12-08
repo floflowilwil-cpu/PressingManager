@@ -7,7 +7,7 @@ using PressingManager.Infrastructure.Data;
 
 namespace PressingManager.Infrastructure.Repositories;
 
-/// <summary>Implementation EF Core / SQLite de <see cref="IPaymentRepository"/>.</summary>
+/// <summary>Implementation EF Core / MySQL de <see cref="IPaymentRepository"/>.</summary>
 public sealed class EfPaymentRepository : IPaymentRepository
 {
     private readonly IDbContextFactory<PressingDbContext> _dbFactory;
@@ -92,7 +92,7 @@ public sealed class EfPaymentRepository : IPaymentRepository
     }
 }
 
-/// <summary>Implementation EF Core / SQLite de <see cref="IExpenseRepository"/>.</summary>
+/// <summary>Implementation EF Core / MySQL de <see cref="IExpenseRepository"/>.</summary>
 public sealed class EfExpenseRepository : IExpenseRepository
 {
     private readonly IDbContextFactory<PressingDbContext> _dbFactory;
@@ -160,7 +160,7 @@ public sealed class EfExpenseRepository : IExpenseRepository
     }
 }
 
-/// <summary>Implementation EF Core / SQLite de <see cref="ICashSessionRepository"/>.</summary>
+/// <summary>Implementation EF Core / MySQL de <see cref="ICashSessionRepository"/>.</summary>
 public sealed class EfCashSessionRepository : ICashSessionRepository
 {
     private readonly IDbContextFactory<PressingDbContext> _dbFactory;
@@ -199,7 +199,7 @@ public sealed class EfCashSessionRepository : ICashSessionRepository
     }
 }
 
-/// <summary>Lit les informations de facturation des commandes depuis SQLite (avec lignes incluses).</summary>
+/// <summary>Lit les informations de facturation des commandes depuis la base (avec lignes incluses).</summary>
 public sealed class EfOrderBillingInfoProvider : IOrderBillingInfoProvider
 {
     private readonly IDbContextFactory<PressingDbContext> _dbFactory;

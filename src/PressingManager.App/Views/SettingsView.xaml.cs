@@ -10,6 +10,7 @@ using PressingManager.Core.Common;
 using PressingManager.Core.DTOs;
 using PressingManager.Core.Enums;
 using PressingManager.Core.Interfaces;
+using PressingManager.Infrastructure.Data;
 using PressingManager.Infrastructure.Services;
 
 namespace PressingManager.App.Views;
@@ -29,8 +30,11 @@ public partial class SettingsView : UserControl
     private readonly IBackupService _backup;
     private bool _emailLoaded;
     private bool _momoLoaded;
+    private bool _dbLoaded;
+    private string _storedDbPassword = string.Empty;
     private readonly IIntegrationSettingsStore _integrations;
     private readonly IEmailNotificationService _email;
+    private readonly DatabaseInfo _databaseInfo;
 
     public SettingsView(
         ICurrentUserContext session,
@@ -38,7 +42,8 @@ public partial class SettingsView : UserControl
         IAuthService auth,
         IBackupService backup,
         IIntegrationSettingsStore integrations,
-        IEmailNotificationService email)
+        IEmailNotificationService email,
+        DatabaseInfo databaseInfo)
     {
         InitializeComponent();
 
@@ -48,6 +53,7 @@ public partial class SettingsView : UserControl
         _backup = backup;
         _integrations = integrations;
         _email = email;
+        _databaseInfo = databaseInfo;
 
         Loc.Instance.LanguageChanged += (_, _) => Refresh();
         ThemeService.Instance.ThemeChanged += (_, _) => Refresh();
@@ -75,12 +81,13 @@ public partial class SettingsView : UserControl
         // ArrangeCards répartit les cartes dans les deux colonnes pour qu'elles finissent à la même hauteur.
         var isAdmin = _session.HasPermission(Permission.ManageUsers);
         ArrangeCards(isAdmin);
-        BtnRestore.Visibility = _backup.SupportsRestore ? Visibility.Visible : Visibility.Collapsed;
-        TxtBackupHint.Text = Loc.Instance[_backup.SupportsRestore ? "Settings_BackupHintLocal" : "Settings_BackupHintServer"];
+        TxtBackupHint.Text = Loc.Instance["Settings_BackupHintServer"];
 
-        var isLocalDb = _backup.SupportsRestore;
-        TxtDatabase.Text = Loc.Instance[isLocalDb ? "Settings_DbLocal" : "Settings_DbShared"];
-        TxtDatabase.Foreground = new SolidColorBrush(isLocalDb ? Color.FromRgb(0xD9, 0x77, 0x06) : Color.FromRgb(0x2F, 0x85, 0x5A));
+        // Base MySQL partagée (XAMPP sur le réseau local) : on affiche le serveur réellement utilisé.
+        TxtDatabase.Text = Loc.Instance["Settings_DbShared"];
+        TxtDatabase.Foreground = new SolidColorBrush(Color.FromRgb(0x2F, 0x85, 0x5A));
+        TxtDatabaseServer.Text = Loc.Instance.Format(
+            "Settings_DbServer", _databaseInfo.Host, _databaseInfo.Port, _databaseInfo.Database);
 
         if (isAdmin)
         {
@@ -92,6 +99,11 @@ public partial class SettingsView : UserControl
             if (!_momoLoaded)
             {
                 LoadMobileMoneySettings();
+            }
+
+            if (!_dbLoaded)
+            {
+                LoadDatabaseSettings();
             }
 
             RefreshEmlFolder();
@@ -114,8 +126,8 @@ public partial class SettingsView : UserControl
 
         if (isAdmin)
         {
-            left = [AccountCard, PasswordCard, LanguageCard, ThemeCard, DatabaseCard, BackupCard, SessionCard];
-            right = [EmailCard, MomoCard, EmlCard];
+            left = [AccountCard, PasswordCard, LanguageCard, ThemeCard, DatabaseCard, DbConfigCard, SessionCard];
+            right = [EmailCard, MomoCard, BackupCard, EmlCard];
         }
         else
         {
@@ -130,7 +142,7 @@ public partial class SettingsView : UserControl
         PlaceCards(RightColumn, right);
 
         // Cartes réservées aux administrateurs : masquées (et absentes des colonnes) pour les autres rôles.
-        foreach (var card in new[] { BackupCard, EmailCard, MomoCard, EmlCard })
+        foreach (var card in new[] { BackupCard, EmailCard, MomoCard, EmlCard, DbConfigCard })
         {
             if (!left.Contains(card) && !right.Contains(card))
             {
@@ -227,6 +239,128 @@ public partial class SettingsView : UserControl
         TxtMomoResult.Text = text;
         TxtMomoResult.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xC5, 0x30, 0x30) : Color.FromRgb(0x2F, 0x85, 0x5A));
         TxtMomoResult.Visibility = Visibility.Visible;
+    }
+
+    // ---------- Connexion à la base partagée (MySQL / XAMPP sur le réseau local) ----------
+
+    private void LoadDatabaseSettings()
+    {
+        var saved = SharedDatabaseConnection.TryParse(UserConnectionFile.Load()) ?? SharedDatabaseSettings.Default;
+
+        TxtDbHost.Text = saved.Host;
+        TxtDbPort.Text = saved.Port.ToString();
+        TxtDbName.Text = saved.Database;
+        TxtDbUser.Text = saved.Username;
+        ChkDbSsl.IsChecked = saved.UseSsl;
+        DbPasswordBox.Clear();
+        _storedDbPassword = saved.Password;
+        TxtDbPasswordHint.Visibility = saved.Password.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _dbLoaded = true;
+    }
+
+    /// <summary>Lit le formulaire ; en cas d'erreur, affiche le message et renvoie null.</summary>
+    private SharedDatabaseSettings? ReadDatabaseForm()
+    {
+        var host = TxtDbHost.Text.Trim();
+        if (host.Length == 0)
+        {
+            ShowDbResult(Loc.Instance["Settings_DbConn_NeedHost"], isError: true);
+            return null;
+        }
+
+        if (!int.TryParse(TxtDbPort.Text.Trim(), out var port) || port is < 1 or > 65535)
+        {
+            ShowDbResult(Loc.Instance["Settings_DbConn_InvalidPort"], isError: true);
+            return null;
+        }
+
+        var database = TxtDbName.Text.Trim();
+        var user = TxtDbUser.Text.Trim();
+        if (database.Length == 0 || user.Length == 0)
+        {
+            ShowDbResult(Loc.Instance["Settings_DbConn_NeedFields"], isError: true);
+            return null;
+        }
+
+        // Mot de passe laissé vide = on garde celui déjà enregistré.
+        var password = DbPasswordBox.Password.Length > 0 ? DbPasswordBox.Password : _storedDbPassword;
+        return new SharedDatabaseSettings(host, port, database, user, password, ChkDbSsl.IsChecked == true);
+    }
+
+    private async void BtnDbTest_Click(object sender, RoutedEventArgs e)
+    {
+        if (ReadDatabaseForm() is not { } settings)
+        {
+            return;
+        }
+
+        BtnDbTest.IsEnabled = false;
+        ShowDbResult(Loc.Instance["Settings_DbConn_Testing"], isError: false);
+
+        try
+        {
+            var result = await SharedDatabaseConnection.TestAsync(settings);
+            ShowDbResult(
+                result.Success
+                    ? Loc.Instance.Format("Settings_DbConn_TestOk", result.Detail)
+                    : Loc.Instance.Format("Settings_DbConn_TestFail", result.Detail),
+                isError: !result.Success);
+        }
+        finally
+        {
+            BtnDbTest.IsEnabled = true;
+        }
+    }
+
+    private void BtnDbSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (ReadDatabaseForm() is not { } settings)
+        {
+            return;
+        }
+
+        try
+        {
+            UserConnectionFile.Save(SharedDatabaseConnection.BuildConnectionString(settings));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowDbResult(ex.Message, isError: true);
+            return;
+        }
+
+        _storedDbPassword = settings.Password;
+        DbPasswordBox.Clear();
+        TxtDbPasswordHint.Visibility = settings.Password.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowDbResult(Loc.Instance["Settings_DbConn_Saved"], isError: false);
+        BtnDbRestart.Visibility = Visibility.Visible;
+    }
+
+    private void BtnDbRestart_Click(object sender, RoutedEventArgs e)
+    {
+        var exePath = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exePath))
+        {
+            ShowDbResult(Loc.Instance["Settings_DbConn_RestartManual"], isError: true);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true });
+            Application.Current.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            ShowDbResult(ex.Message, isError: true);
+        }
+    }
+
+    private void ShowDbResult(string text, bool isError)
+    {
+        TxtDbResult.Text = text;
+        TxtDbResult.Foreground = new SolidColorBrush(isError ? Color.FromRgb(0xC5, 0x30, 0x30) : Color.FromRgb(0x2F, 0x85, 0x5A));
+        TxtDbResult.Visibility = Visibility.Visible;
     }
 
     // ---------- Archive des e-mails (.eml) ----------
@@ -344,42 +478,6 @@ public partial class SettingsView : UserControl
         }
         catch (Exception ex) when (ex is BusinessRuleException or IOException or UnauthorizedAccessException
                                        or System.Data.Common.DbException or InvalidOperationException)
-        {
-            ShowBackupResult(ex.Message, isError: true);
-        }
-    }
-
-    private void BtnRestore_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = Loc.Instance["Settings_RestorePick"],
-            Filter = "SQLite (*.db)|*.db"
-        };
-
-        if (dialog.ShowDialog() != true)
-        {
-            return;
-        }
-
-        var confirm = MessageBox.Show(
-            Window.GetWindow(this),
-            Loc.Instance["Settings_RestoreConfirm"],
-            Loc.Instance["Settings_RestoreBtn"],
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
-
-        if (confirm != MessageBoxResult.Yes)
-        {
-            return;
-        }
-
-        try
-        {
-            _backup.ScheduleRestore(dialog.FileName);
-            ShowBackupResult(Loc.Instance["Settings_RestoreScheduled"], isError: false);
-        }
-        catch (Exception ex) when (ex is BusinessRuleException or IOException or UnauthorizedAccessException)
         {
             ShowBackupResult(ex.Message, isError: true);
         }

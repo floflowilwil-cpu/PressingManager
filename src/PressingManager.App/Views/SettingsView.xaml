@@ -163,6 +163,67 @@
                         <StackPanel>
                             <TextBlock Text="{loc:T Settings_Database}" Style="{StaticResource SectionTitle}" />
                             <TextBlock x:Name="TxtDatabase" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock x:Name="TxtDatabaseServer" FontSize="12" Foreground="{DynamicResource ThemeMuted}"
+                                       TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Connexion à la base partagée sur le réseau local (administrateur) -->
+                    <Border x:Name="DbConfigCard" DockPanel.Dock="Top" Background="{DynamicResource ThemeSurface}" CornerRadius="10"
+                            Padding="22" Margin="0,16,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_DbConn_Title}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_DbConn_Subtitle}" Foreground="{DynamicResource ThemeMuted}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,6,0,0" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="96" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock Text="{loc:T Settings_DbConn_Host}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="TxtDbHost" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{loc:T Settings_DbConn_Port}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="TxtDbPort" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="{loc:T Settings_DbConn_Name}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtDbName" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock Text="{loc:T Settings_DbConn_User}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="TxtDbUser" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{loc:T Settings_DbConn_Password}" Style="{StaticResource FieldLabel}" />
+                                    <PasswordBox x:Name="DbPasswordBox" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="TxtDbPasswordHint" Text="{loc:T Settings_EmailPasswordKeep}" FontSize="11"
+                                       Foreground="{DynamicResource ThemeMuted}" Margin="0,4,0,0" Visibility="Collapsed" />
+
+                            <CheckBox x:Name="ChkDbSsl" Content="{loc:T Settings_DbConn_Ssl}" Margin="0,12,0,0" />
+
+                            <WrapPanel Margin="0,16,0,0">
+                                <Button x:Name="BtnDbTest" Content="{loc:T Settings_DbConn_Test}" Style="{StaticResource BtnLight}"
+                                        Margin="0,0,10,6" Click="BtnDbTest_Click" />
+                                <Button Content="{loc:T Settings_DbConn_Save}" Style="{StaticResource BtnPrimary}"
+                                        Margin="0,0,10,6" Click="BtnDbSave_Click" />
+                            </WrapPanel>
+
+                            <TextBlock x:Name="TxtDbResult" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed" />
+
+                            <Button x:Name="BtnDbRestart" Content="{loc:T Settings_DbConn_Restart}" Style="{StaticResource BtnPrimary}"
+                                    HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="Collapsed" Click="BtnDbRestart_Click" />
                         </StackPanel>
                     </Border>
 
@@ -209,8 +270,6 @@
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="{loc:T Settings_BackupBtn}" Style="{StaticResource BtnPrimary}"
                                         Click="BtnBackup_Click" />
-                                <Button x:Name="BtnRestore" Content="{loc:T Settings_RestoreBtn}" Style="{StaticResource BtnLight}"
-                                        Margin="10,0,0,0" Click="BtnRestore_Click" />
                             </StackPanel>
                             <TextBlock x:Name="TxtBackupResult" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
                                        Visibility="Collapsed" />

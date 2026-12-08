@@ -282,6 +282,28 @@
                             </Grid>
                         </Border>
 
+                        <!-- Signatures (client et caissier), comme sur le ticket de depot -->
+                        <Grid Margin="0,2,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:T Receipt_SignatureClient}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
+                                <Border Height="46" BorderBrush="{DynamicResource ThemeTitle}" BorderThickness="0,0,0,1" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:T Receipt_SignaturePressing}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource ThemeMuted}" />
+                                <Image Source="/Resources/Images/PressingManagerIcon.png" Height="34" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                <TextBlock Text="P.M" FontSize="12" FontWeight="Bold" FontStyle="Italic" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" />
+                                <Border Height="1" Background="{DynamicResource ThemeTitle}" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding CashierName}" FontSize="10.5" Foreground="{DynamicResource ThemeTitle}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Grid>
+
                         <TextBlock Text="{loc:T Receipt_Thanks}" FontSize="11" FontWeight="SemiBold" Foreground="#14B8A6" HorizontalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>

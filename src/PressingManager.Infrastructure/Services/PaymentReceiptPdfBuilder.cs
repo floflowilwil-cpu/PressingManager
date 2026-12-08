@@ -87,9 +87,9 @@ public static class PaymentReceiptPdfBuilder
                         .FontSize(9).Bold().FontColor(Colors.White);
                 });
 
-                page.Content().PaddingVertical(14).Column(column =>
+                page.Content().PaddingVertical(4).Column(column =>
                 {
-                    column.Spacing(10);
+                    column.Spacing(8);
 
                     // Bandeau de validation visuelle
                     column.Item().Background(EmeraldLight).Border(1).BorderColor("#A7F3D0").Padding(12).Row(row =>
@@ -160,6 +160,10 @@ public static class PaymentReceiptPdfBuilder
                                 .FontSize(8).FontColor("#64748B");
                         });
                     });
+
+                    // Signatures : case client + cachet / P.M / nom du caissier (comme sur le ticket de dépôt).
+                    column.Item().Element(c =>
+                        SignatureBlocks.Compose(c, isEnglish, isEnglish ? "Cashier" : "Caissier", receipt.CashierName));
                 });
 
                 page.Footer().AlignCenter().Column(col =>

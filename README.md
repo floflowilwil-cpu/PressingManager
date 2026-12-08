@@ -1,5 +1,5 @@
 # Pressing Manager
-Application Windows de gestion d'un pressing. C#, WPF, PostgreSQL (base partagée), EF Core. Voir docs/README-postgresql.md pour la configuration.
+Application Windows de gestion d'un pressing. C#, WPF, MySQL avec XAMPP (base partagée sur le réseau local, pas de SQLite), EF Core. La base est hébergée sur un PC du réseau local, pas en ligne : voir docs/BASE-PARTAGEE-RESEAU-LOCAL.md (installation de XAMPP, connexion des postes, dépannage).
 
 ## Interface (thème commun)
 - Tous les styles (barres de défilement fines et arrondies, boutons, champs, listes déroulantes, tableaux, icônes) sont dans `src/PressingManager.App/Resources/Theme.xaml`, chargé par `App.xaml`. Ils s'appliquent automatiquement à tous les écrans.
@@ -12,4 +12,4 @@ Application Windows de gestion d'un pressing. C#, WPF, PostgreSQL (base partagé
 
 ## Ticket de dépôt, recherche et sauvegarde
 - Onglet Commandes : bouton « Imprimer le ticket de dépôt » (PDF 80 mm avec QR code du numéro de commande, `OrderTicketPdfBuilder`). La recherche porte sur toutes les commandes (numéro, #id, client, téléphone).
-- Paramètres > Sauvegarde (administrateur) : `IBackupService` / `BackupService`. Base locale SQLite : copie complète (`VACUUM INTO`) et restauration appliquée au prochain démarrage (`App.ApplyPendingRestore`). Base PostgreSQL : export JSON de toutes les tables dans un zip (archive ; restauration côté serveur).
+- Paramètres > Sauvegarde (administrateur) : `IBackupService` / `BackupService`. Export JSON de toutes les tables de la base MySQL dans un zip (archive) ; pour une copie complète restaurable, utiliser phpMyAdmin (Exporter) ou `mysqldump` (voir docs/BASE-PARTAGEE-RESEAU-LOCAL.md).

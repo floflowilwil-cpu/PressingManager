@@ -69,7 +69,7 @@ public partial class OrderProcessingView : UserControl
             Directory.CreateDirectory(folder);
             var path = Path.Combine(folder, $"Ticket-{order.OrderNumber}.pdf");
 
-            OrderTicketPdfBuilder.BuildTicketPdf(order, path, Loc.Instance.IsEnglish);
+            OrderTicketPdfBuilder.BuildTicketPdf(order, path, Loc.Instance.IsEnglish, _session.CurrentUser?.FullName);
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)

@@ -26,12 +26,12 @@ public static class OrderTicketPdfBuilder
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public static void BuildTicketPdf(OrderDetailsDto order, string filePath, bool isEnglish = false)
+    public static void BuildTicketPdf(OrderDetailsDto order, string filePath, bool isEnglish = false, string? agentName = null)
     {
         ArgumentNullException.ThrowIfNull(order);
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-        CreateDocument(order, isEnglish).GeneratePdf(filePath);
+        CreateDocument(order, isEnglish, agentName).GeneratePdf(filePath);
     }
 
     public static byte[] BuildQrPng(string content)
@@ -41,7 +41,7 @@ public static class OrderTicketPdfBuilder
         return new PngByteQRCode(data).GetGraphic(8);
     }
 
-    private static IDocument CreateDocument(OrderDetailsDto order, bool isEnglish)
+    private static IDocument CreateDocument(OrderDetailsDto order, bool isEnglish, string? agentName)
     {
         var culture = isEnglish ? English : French;
         var created = order.CreatedAt.ToLocalTime().ToString(isEnglish ? "MM/dd/yyyy HH:mm" : "dd/MM/yyyy HH:mm", culture);
@@ -139,13 +139,10 @@ public static class OrderTicketPdfBuilder
 
                     col.Item().PaddingTop(6).AlignCenter().Width(90).Image(qr);
 
-                    col.Item().Text(text =>
-                    {
-                        text.AlignCenter();
-                        text.Span(T(
-                            "Présentez ce ticket pour récupérer vos vêtements.",
-                            "Present this ticket to collect your garments.")).FontSize(8).FontColor(Muted);
-                    });
+                    // Signatures : case client + cachet / P.M / nom de l'agent.
+                    col.Item().PaddingTop(8).Element(c =>
+                        SignatureBlocks.Compose(c, isEnglish, T("Agent", "Agent"), agentName, 7.5f, 24f));
+
                     col.Item().AlignCenter().Text(T("Merci de votre confiance !", "Thank you!")).FontSize(8).SemiBold();
                 });
             });
