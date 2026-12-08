@@ -11,29 +11,30 @@ namespace PressingManager.Infrastructure;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Enregistre la base PostgreSQL (partagee entre tous les postes) ou SQLite locale en secours,
-    /// ainsi que les services de l'infrastructure.
+    /// Enregistre la base MySQL (XAMPP) partagee entre tous les postes (hebergee sur un PC du reseau local),
+    /// ainsi que les services de l'infrastructure. SQLite n'est pas utilise par l'application.
     /// Un IDbContextFactory est utilise (un contexte court par operation), ce qui convient a WPF.
     /// </summary>
     public static IServiceCollection AddPressingInfrastructure(this IServiceCollection services, string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        bool useSqlite = connectionString.TrimStart().StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase);
+        if (SharedDatabaseConnection.TryParse(connectionString) is not { } database)
+        {
+            throw new ArgumentException(
+                "La chaîne de connexion doit être une chaîne MySQL valide (Server=...;Database=...;User ID=...;Password=...).",
+                nameof(connectionString));
+        }
 
-        if (useSqlite)
-        {
-            services.AddDbContextFactory<PressingDbContext>(options =>
-                options.UseSqlite(connectionString)
-                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
-        }
-        else
-        {
-            NpgsqlSetup.Configure();
-            services.AddDbContextFactory<PressingDbContext>(options =>
-                options.UseNpgsql(connectionString)
-                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
-        }
+        // La version du serveur (MariaDB de XAMPP, MySQL...) est détectée à la première utilisation de la base.
+        var serverVersion = new Lazy<ServerVersion>(() => SharedDatabaseConnection.DetectServerVersion(connectionString));
+
+        services.AddDbContextFactory<PressingDbContext>(options =>
+            options.UseMySql(connectionString, serverVersion.Value)
+                   .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+
+        // Serveur utilise, affiche dans Parametres.
+        services.AddSingleton(new DatabaseInfo(database.Host, database.Port, database.Database));
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher>(_ => new Pbkdf2PasswordHasher());

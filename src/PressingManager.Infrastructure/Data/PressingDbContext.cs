@@ -36,6 +36,15 @@ public class PressingDbContext : DbContext
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PressingDbContext).Assembly);
     }
+
+    /// <summary>
+    /// MySQL exige une precision pour les decimaux : 18 chiffres dont 2 decimales par defaut (montants en FCFA).
+    /// Les configurations qui precisent autre chose (par exemple 18,3 pour les quantites de stock) restent prioritaires.
+    /// </summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
+    }
         // Module traitement, services, tarifs et stocks (Personne 3)
     public DbSet<Service> Services => Set<Service>();
 

@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PressingManager.Core.Common;
 using PressingManager.Core.Enums;
@@ -11,12 +12,6 @@ namespace PressingManager.Infrastructure.Services;
 
 public sealed class BackupService : IBackupService
 {
-    /// <summary>Fichier déposé à côté de la base locale ; l'application le remet en place au démarrage.</summary>
-    public static string PendingRestorePath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "PressingManager",
-        "restore-pending.db");
-
     private readonly IDbContextFactory<PressingDbContext> _dbFactory;
     private readonly ICurrentUserContext _session;
     private readonly TimeProvider _time;
@@ -29,12 +24,7 @@ public sealed class BackupService : IBackupService
         _dbFactory = dbFactory ?? throw new ArgumentNullException(nameof(dbFactory));
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _time = time ?? throw new ArgumentNullException(nameof(time));
-
-        using var db = _dbFactory.CreateDbContext();
-        SupportsRestore = db.Database.IsSqlite();
     }
-
-    public bool SupportsRestore { get; }
 
     public async Task<string> CreateBackupAsync(string folderPath, CancellationToken cancellationToken = default)
     {
@@ -50,45 +40,12 @@ public sealed class BackupService : IBackupService
 
         try
         {
-            return SupportsRestore
-                ? await BackupSqliteAsync(connection, folderPath, stamp, cancellationToken)
-                : await ExportServerDatabaseAsync(db, connection, folderPath, stamp, cancellationToken);
+            return await ExportServerDatabaseAsync(db, connection, folderPath, stamp, cancellationToken);
         }
         finally
         {
             await connection.CloseAsync();
         }
-    }
-
-    public void ScheduleRestore(string backupFilePath)
-    {
-        _session.Require(Permission.ManageUsers);
-
-        if (!SupportsRestore)
-        {
-            throw new BusinessRuleException(
-                "La restauration depuis l'application n'est possible qu'avec la base locale (SQLite).");
-        }
-
-        if (!File.Exists(backupFilePath))
-        {
-            throw new BusinessRuleException("Le fichier de sauvegarde est introuvable.");
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(PendingRestorePath)!);
-        File.Copy(backupFilePath, PendingRestorePath, overwrite: true);
-    }
-
-    private static async Task<string> BackupSqliteAsync(
-        DbConnection connection, string folder, string stamp, CancellationToken ct)
-    {
-        var target = Path.Combine(folder, $"pressing-sauvegarde-{stamp}.db");
-
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"VACUUM INTO '{target.Replace("'", "''")}'";
-        await command.ExecuteNonQueryAsync(ct);
-
-        return target;
     }
 
     private static async Task<string> ExportServerDatabaseAsync(
@@ -97,22 +54,18 @@ public sealed class BackupService : IBackupService
         var target = Path.Combine(folder, $"pressing-export-{stamp}.zip");
 
         var tables = db.Model.GetEntityTypes()
-            .Select(e => (Name: e.GetTableName(), Schema: e.GetSchema()))
-            .Where(t => !string.IsNullOrEmpty(t.Name))
+            .Select(e => e.GetTableName())
+            .Where(name => !string.IsNullOrEmpty(name))
             .Distinct()
             .ToList();
 
         await using var file = File.Create(target);
         using var zip = new ZipArchive(file, ZipArchiveMode.Create);
 
-        foreach (var (name, schema) in tables)
+        foreach (var name in tables)
         {
-            var qualified = string.IsNullOrEmpty(schema)
-                ? Quote(name!)
-                : $"{Quote(schema)}.{Quote(name!)}";
-
             await using var command = connection.CreateCommand();
-            command.CommandText = $"SELECT row_to_json(t)::text FROM {qualified} t";
+            command.CommandText = $"SELECT * FROM {Quote(name!)}";
 
             var entry = zip.CreateEntry($"{name}.jsonl", CompressionLevel.Optimal);
             await using var stream = entry.Open();
@@ -121,12 +74,25 @@ public sealed class BackupService : IBackupService
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {
-                await writer.WriteLineAsync(reader.GetString(0));
+                // Une ligne = un objet JSON {colonne: valeur}.
+                var row = new Dictionary<string, object?>(reader.FieldCount);
+                for (var i = 0; i < reader.FieldCount; i++)
+                {
+                    var value = reader.GetValue(i);
+                    row[reader.GetName(i)] = value switch
+                    {
+                        DBNull => null,
+                        byte[] bytes => Convert.ToBase64String(bytes),
+                        _ => value
+                    };
+                }
+
+                await writer.WriteLineAsync(JsonSerializer.Serialize(row));
             }
         }
 
         return target;
 
-        static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"") + "\"";
+        static string Quote(string identifier) => "`" + identifier.Replace("`", "``") + "`";
     }
 }

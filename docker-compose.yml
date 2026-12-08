@@ -1,16 +1,22 @@
-# PostgreSQL local pour le developpement : docker compose up -d
+# Alternative a XAMPP : une base MariaDB (compatible MySQL) dans Docker, pour le developpement ou pour partager
+# la base sur le reseau local :  docker compose up -d
+# Le port 3306 est publie sur toutes les interfaces : les autres PC se connectent avec l'adresse IP de ce PC.
+# Avant de partager : changer les mots de passe, puis ouvrir le port 3306 dans le pare-feu Windows.
+# Avec XAMPP, ce fichier n'est pas necessaire. Guide complet : docs/BASE-PARTAGEE-RESEAU-LOCAL.md
 services:
   db:
-    image: postgres:17
+    image: mariadb:11
     restart: unless-stopped
     environment:
-      POSTGRES_DB: pressingmanager
-      POSTGRES_USER: pressing
-      POSTGRES_PASSWORD: pressing_dev
+      MARIADB_DATABASE: pressingmanager
+      MARIADB_USER: pressing
+      MARIADB_PASSWORD: pressing_dev
+      MARIADB_ROOT_PASSWORD: root_dev
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - pressing_pgdata:/var/lib/postgresql/data
+      - pressing_dbdata:/var/lib/mysql
 
 volumes:
-  pressing_pgdata:
+  pressing_dbdata:

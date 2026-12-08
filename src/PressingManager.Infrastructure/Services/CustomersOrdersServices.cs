@@ -123,7 +123,7 @@ public sealed class CustomerService : ICustomerService
         var text = (searchText ?? string.Empty).Trim();
         if (text.Length > 0)
         {
-            // LIKE est insensible a la casse sous SQLite mais sensible sous PostgreSQL : on met les deux cotes en minuscules.
+            // LIKE depend de la collation du serveur (insensible a la casse sous MySQL, sensible ailleurs) : on met les deux cotes en minuscules.
             var pattern = $"%{CustomersOrdersMapping.EscapeLike(text.ToLower())}%";
             query = query.Where(c =>
                 EF.Functions.Like(c.FullName.ToLower(), pattern, "\\") ||
