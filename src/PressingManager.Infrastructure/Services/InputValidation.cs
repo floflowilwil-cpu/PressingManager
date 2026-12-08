@@ -27,6 +27,17 @@ internal static class InputValidation
         return text;
     }
 
+    /// <summary>Libellé obligatoire (nom de service, de produit...) : comme RequireText, avec au moins une lettre.</summary>
+    public static string RequireLabel(string? value, string fieldLabel, int maxLength)
+    {
+        if (InputRules.ValidateLabel(value, fieldLabel, maxLength) is { } error)
+        {
+            throw new BusinessRuleException(error);
+        }
+
+        return value!.Trim();
+    }
+
     /// <summary>Texte facultatif : null si vide, sinon rogne et limite en longueur.</summary>
     public static string? OptionalText(string? value, string fieldLabel, int maxLength)
     {

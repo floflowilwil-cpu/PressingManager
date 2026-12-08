@@ -4,6 +4,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using Shapes = System.Windows.Shapes;
+using PressingManager.App.Behaviors;
 using PressingManager.App.Localization;
 using PressingManager.Core.Common;
 using PressingManager.Core.DTOs;
@@ -53,6 +54,8 @@ public sealed class CustomerManagementView : UserControl
         _formTitle.SetResourceReference(TextBlock.ForegroundProperty, "ThemeText");
         SetResourceReference(ForegroundProperty, "ThemeText");
 
+        InputFilter.SetMode(_name, InputMode.PersonName);
+        InputFilter.SetMode(_phone, InputMode.Phone);
         Content = BuildLayout();
         ClearForm();
 

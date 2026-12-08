@@ -1,6 +1,7 @@
 <UserControl x:Class="PressingManager.App.Views.ServiceCatalogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inp="clr-namespace:PressingManager.App.Behaviors"
              xmlns:loc="clr-namespace:PressingManager.App.Localization"
              Background="{DynamicResource ThemePage}"
         Foreground="{DynamicResource ThemeText}">
@@ -155,7 +156,7 @@
                                   SelectedValue="{Binding SelectedUnit}" />
 
                         <TextBlock Text="{loc:T Svc_Amount}" Style="{StaticResource FieldLabel}" />
-                        <TextBox Text="{Binding PriceAmountText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox inp:InputFilter.Mode="Decimal" Text="{Binding PriceAmountText, UpdateSourceTrigger=PropertyChanged}" />
 
                         <Button Content="{loc:T Svc_SetPrice}" Command="{Binding SetPriceCommand}"
                                 Style="{StaticResource PrimaryButton}" />

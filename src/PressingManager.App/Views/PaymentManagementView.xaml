@@ -1,6 +1,7 @@
 <UserControl x:Class="PressingManager.App.Views.PaymentManagementView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inp="clr-namespace:PressingManager.App.Behaviors"
              xmlns:enums="clr-namespace:PressingManager.Core.Enums;assembly=PressingManager.Core"
              xmlns:loc="clr-namespace:PressingManager.App.Localization"
              Background="{DynamicResource ThemePage}"
@@ -329,7 +330,7 @@
 
                             <StackPanel Grid.Column="0" Margin="0,0,10,0">
                                 <TextBlock Text="{loc:T Pay_AmountToCollect}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
-                                <TextBox Text="{Binding PaymentAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="8" />
+                                <TextBox inp:InputFilter.Mode="Decimal" Text="{Binding PaymentAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="8" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
@@ -356,7 +357,7 @@
 
                                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
                                         <TextBlock Text="{loc:T Pay_PayerPhone}" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
-                                        <TextBox Text="{Binding PayerPhone, UpdateSourceTrigger=PropertyChanged}" Padding="8" />
+                                        <TextBox inp:InputFilter.Mode="Phone" Text="{Binding PayerPhone, UpdateSourceTrigger=PropertyChanged}" Padding="8" />
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1" Margin="0,0,10,0">
@@ -479,12 +480,12 @@
                     <TextBlock Text="{loc:T Pay_CashSectionTitle}" FontWeight="Bold" Foreground="#14B8A6" FontSize="14" />
 
                     <TextBlock Text="{loc:T Pay_OpeningFloat}" Style="{StaticResource FieldLabel}" />
-                    <TextBox Text="{Binding OpeningAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
+                    <TextBox inp:InputFilter.Mode="Decimal" Text="{Binding OpeningAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
                     <Button Content="{loc:T Pay_OpenCashBtn}" Command="{Binding OpenCashSessionCommand}"
                             Background="#10B981" Style="{StaticResource RoundedButton}" Margin="0,10,0,0" />
 
                     <TextBlock Text="{loc:T Pay_CountedCash}" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
-                    <TextBox Text="{Binding CountedAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
+                    <TextBox inp:InputFilter.Mode="Decimal" Text="{Binding CountedAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
                     <TextBlock Text="{loc:T Pay_CloseComment}" Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding CloseComment, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
                     <Button Content="{loc:T Pay_CloseCashBtn}" Command="{Binding CloseCashSessionCommand}"
@@ -498,7 +499,7 @@
                     <TextBox Text="{Binding ExpenseCategory, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
 
                     <TextBlock Text="{loc:T Pay_ExpenseAmount}" Style="{StaticResource FieldLabel}" />
-                    <TextBox Text="{Binding ExpenseAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
+                    <TextBox inp:InputFilter.Mode="Decimal" Text="{Binding ExpenseAmountText, UpdateSourceTrigger=PropertyChanged}" Padding="7" />
 
                     <TextBlock Text="{loc:T Pay_ExpenseMethod}" Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding ExpenseMethods}" DisplayMemberPath="Label" SelectedValuePath="Value"

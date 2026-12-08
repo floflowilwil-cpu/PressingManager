@@ -1,6 +1,7 @@
 <Window x:Class="PressingManager.App.Views.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:inp="clr-namespace:PressingManager.App.Behaviors"
         Title="Pressing Manager - Connexion"
         Width="420" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
@@ -21,7 +22,7 @@
 
             <StackPanel Visibility="{Binding IsSetupMode, Converter={StaticResource BoolToVisibility}}">
                 <TextBlock Text="Nom complet" Style="{StaticResource FieldLabel}" />
-                <TextBox Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" Padding="6" />
+                <TextBox inp:InputFilter.Mode="PersonName" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" Padding="6" />
             </StackPanel>
 
             <TextBlock Text="Nom d'utilisateur" Style="{StaticResource FieldLabel}" />
